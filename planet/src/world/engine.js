@@ -6,6 +6,7 @@
  * 主题负责摆人物与地标，引擎负责它们脚下的那颗球和头顶的天。
  */
 import * as THREE from 'three'
+import { twilightSky } from './twilight.js'
 import { PLANET_R, PLACE, surf, hash3, fbm, camDirection, setGround, setThemeGround, glowMat } from './kit.js'
 
 /* ------------------------------------------------------------------ 天空 */
@@ -93,7 +94,7 @@ function createStars(scene, def = {}) {
 /* --------------------------------------------------------------- 星球本体 */
 
 function createPlanet(root, terrain, atmosColor) {
-  const geo = new THREE.IcosahedronGeometry(PLANET_R, 5)
+  const geo = new THREE.IcosahedronGeometry(PLANET_R, terrain.detail ?? 5)
   const pos = geo.attributes.position
   const colors = new Float32Array(pos.count * 3)
   const v = new THREE.Vector3()
@@ -119,7 +120,10 @@ function createPlanet(root, terrain, atmosColor) {
     c.lerp(low, THREE.MathUtils.smoothstep(0.5 - h, 0, 0.1) * 0.7)
 
     const jitter = 0.9 + hash3(v.x * 37.1, v.y * 53.3, v.z * 21.7) * 0.22
-    c.multiplyScalar(jitter).convertSRGBToLinear()
+    const strata = terrain.detail
+      ? 0.90 + 0.15 * Math.sin(h * 38 + v.y * 12 + fbm(v.x * 8, v.y * 8, v.z * 8) * 5)
+      : 1
+    c.multiplyScalar(jitter * strata)
     colors[i * 3] = c.r
     colors[i * 3 + 1] = c.g
     colors[i * 3 + 2] = c.b
@@ -135,7 +139,7 @@ function createPlanet(root, terrain, atmosColor) {
 
   // 大气：只在边缘有一道薄薄的光，不做弥散光晕
   const atmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(PLANET_R * 1.11, 48, 36),
+    new THREE.SphereGeometry(PLANET_R * 1.035, 48, 36),
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
       transparent: true,
@@ -156,7 +160,7 @@ function createPlanet(root, terrain, atmosColor) {
         void main() {
           float rim = pow(clamp(1.0 - abs(dot(normalize(vN), normalize(vView))), 0.0, 1.0), 6.5);
           vec3 col = mix(uColor, vec3(1.0, 0.6, 0.32), uDusk);
-          gl_FragColor = vec4(col, rim * mix(0.06, 0.72, uDusk));
+          gl_FragColor = vec4(col, rim * mix(0.35, 0.78, uDusk));
         }`,
     }),
   )
@@ -233,7 +237,7 @@ function createGround(root, theme) {
   const amp = T.amp ?? 0.09
   const colorAt = paletteColor(T)
 
-  if (kind === 'planet') return { planet: createPlanet(root, T, theme.atmosphere), atmosphere: null }
+  if (kind === 'planet') return createPlanet(root, T, theme.atmosphere)
 
   let mesh
 
@@ -333,7 +337,8 @@ function createGround(root, theme) {
 /* ------------------------------------------------------------------ 组装 */
 
 export function createWorld(scene, theme) {
-  const { sky, uniforms } = createSky(scene, theme.sky)
+  const cinematic = theme.id === 'prince'
+  const { sky, uniforms } = cinematic ? twilightSky(scene) : createSky(scene, theme.sky)
   const stars = createStars(scene, theme.stars)
 
   const root = new THREE.Group()
@@ -393,30 +398,44 @@ export function createWorld(scene, theme) {
     return sunsets
   }
 
-  function update(dt, camera) {
-    t += dt
+  const right = new THREE.Vector3()
+  const up = new THREE.Vector3()
+  const duskColor = new THREE.Color(L.duskSun ?? '#ff9a5c')
+
+  function update(dt, camera, animate = true) {
+    if (animate) t += dt
     dusk += (duskTarget - dusk) * Math.min(1, dt * 2.4)
-    uniforms.uDusk.value = dusk
+    if (cinematic) {
+      uniforms.descent.value = dusk
+      uniforms.aspect.value = camera.aspect
+    } else {
+      uniforms.uDusk.value = dusk
+    }
     if (atmosphere) atmosphere.material.uniforms.uDusk.value = dusk
 
     // 光随日落变暖、变低
     sun.intensity = (L.sunIntensity ?? 2.4) - dusk * 0.9
-    sun.color.set(L.sun ?? '#ffe9c9').lerp(new THREE.Color(L.duskSun ?? '#ff9a5c'), dusk)
+    sun.color.set(L.sun ?? '#ffe9c9').lerp(duskColor, dusk)
     sun.position.set(6 - dusk * 2, 7 - dusk * 5.4, 4 - dusk * 2)
     fill.intensity = (L.fillIntensity ?? 0.55) + 0.07 - dusk * 0.12
     stars.material.opacity = (theme.stars?.opacity ?? 0.9) - dusk * 0.25
 
     // 太阳、边缘光、补光都挂在镜头坐标系上：转到星球哪一面都有光可用
     if (camera) {
-      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
-      const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1)
+      right.setFromMatrixColumn(camera.matrixWorld, 0)
+      up.setFromMatrixColumn(camera.matrixWorld, 1)
       sun.position.copy(camera.position).addScaledVector(right, -2.4).addScaledVector(up, 2.6)
       rim.position.copy(camera.position).addScaledVector(right, 3.4).addScaledVector(up, -1.0)
+      if (cinematic) {
+        sun.position.copy(root.position).addScaledVector(right, 8)
+          .addScaledVector(up, THREE.MathUtils.lerp(5, -1.2, dusk))
+          .addScaledVector(camera.position, .22)
+      }
       frontFill.position.copy(camera.position).addScaledVector(up, 0.3).addScaledVector(right, 0.9)
     }
 
     // 星球极慢自转：让人一眼看出它是活的，但不至于没法读
-    root.rotation.y = t * 0.006
+    root.rotation.y = cinematic ? 0 : t * 0.006
 
     built.update?.(t, dt, { camera, dusk })
   }

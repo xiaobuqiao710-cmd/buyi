@@ -6,6 +6,7 @@
  * 这里只放「致敬」：配色、剪影、氛围，没有任何原作素材。
  */
 import * as THREE from 'three'
+import { dustOrbit } from '../world/twilight.js'
 import { PLANET_R, UP, surf, placeOn, faceToward, mat, glowMat, add } from '../world/kit.js'
 
 /* ------------------------------------------------------------------ 人物 */
@@ -39,7 +40,15 @@ function createPrince() {
   g.add(neck)
 
   // 围巾尾：被风吹起来的一小片，动起来才像有风
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.115, 0.006), scarf)
+  const ribbon = new THREE.Shape()
+  ribbon.moveTo(-.016, .04)
+  ribbon.quadraticCurveTo(-.027, -.045, -.008, -.105)
+  ribbon.lineTo(.012, -.087)
+  ribbon.lineTo(.027, -.108)
+  ribbon.quadraticCurveTo(.003, -.032, .013, .04)
+  ribbon.closePath()
+  const tail = new THREE.Mesh(new THREE.ShapeGeometry(ribbon),
+    new THREE.MeshStandardMaterial({ color: '#d96646', roughness: .76, side: THREE.DoubleSide }))
   tail.position.set(-0.035, 0.20, -0.045)
   tail.rotation.set(0.35, 0.5, -0.5)
   g.add(tail)
@@ -419,13 +428,14 @@ export default {
   blurb: '一颗只有房子那么大的星球，转个身就能看完四十四次日落。',
   swatch: ['#ead7ab', '#97a771', '#e7b25c', '#0b1723'],
   sky: { top: '#0a1521', mid: '#173648', bottom: '#24485c' },
-  stars: { count: 1500, size: 0.42, hue: 0.09, hueRange: 0.06, sat: 0.35, opacity: 0.9 },
-  terrain: { base: '#ead7ab', patch: '#97a771', high: '#b49c78', low: '#d8bd90' },
-  atmosphere: '#ffdca8',
-  lights: { sun: '#ffe9c9', duskSun: '#ff9a5c', fillSky: '#a8bfd2', fillGround: '#6d5334', rim: '#88b0d0', front: '#cfe0ef', sunIntensity: 2.4, fillIntensity: 0.62 },
+  stars: { count: 1700, size: 0.18, hue: 0.09, hueRange: 0.06, sat: 0.35, opacity: 0.9 },
+  terrain: { base: '#ae8064', patch: '#76765a', high: '#e0b583', low: '#735245', detail: 38, amp: .085 },
+  atmosphere: '#ffc68b',
+  lights: { sun: '#ffe9c9', duskSun: '#ff9a5c', fillSky: '#a8bfd2', fillGround: '#6d5334', rim: '#88b0d0', front: '#cfe0ef', sunIntensity: 3.3, fillIntensity: 0.72, rimIntensity: .46 },
 
   build({ root, place, camDir }) {
-    const PRINCE_SCALE = 1.45
+    const PRINCE_SCALE = 1.68
+    const dust = dustOrbit(root, PLANET_R)
 
     const prince = createPrince()
     prince.group.scale.setScalar(PRINCE_SCALE)
@@ -436,6 +446,20 @@ export default {
     const rose = createRose()
     rose.scale.setScalar(1.35)
     placeOn(rose, 45, 6, PLANET_R)
+    const cloche = new THREE.Mesh(
+      new THREE.CapsuleGeometry(.102, .09, 6, 20),
+      new THREE.MeshPhysicalMaterial({
+        color: '#ffd8a9', transparent: true, opacity: .20, roughness: .16,
+        clearcoat: 1, depthWrite: false, metalness: .2,
+      }),
+    )
+    cloche.position.y = .145
+    cloche.scale.y = 1.04
+    const plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(.108, .12, .027, 24), mat('#a07051'),
+    )
+    plinth.position.y = .012
+    rose.add(cloche, plinth)
     root.add(rose)
 
     const fox = createFox()
@@ -484,6 +508,20 @@ export default {
     root.add(createContactCluster(place.contact.lat, place.contact.lon))
     root.add(createScatter())
 
+    // A small amber marker on each landing site stays visible during sunset.
+    const lamps = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(.018, 8, 6), glowMat('#ffd189'), 12,
+    )
+    const stake = new THREE.Object3D()
+    Object.values(place).forEach(({ lat, lon }, i) => {
+      for (let j = 0; j < 3; j++) {
+        stake.position.copy(surf(lat - 4.8 + j * 1.25, lon - 2 + j * 1.8, PLANET_R * 1.04))
+        stake.updateMatrix()
+        lamps.setMatrixAt(i * 3 + j, stake.matrix)
+      }
+    })
+    root.add(lamps)
+
     // 锚点：标签就钉在这几个位置上方（按各自最高处给不同高度，避免标签插进物体里）
     const anchors = {
       work: surf(place.work.lat, place.work.lon, PLANET_R * 1.17),
@@ -498,6 +536,7 @@ export default {
     })
 
     function update(t) {
+      dust.rotation.y = t * .027
       // 围巾和呼吸：幅度小到只是"活着"
       prince.tail.rotation.z = -0.5 + Math.sin(t * 2.1) * 0.12
       prince.tail.rotation.x = 0.35 + Math.sin(t * 1.7 + 1) * 0.08

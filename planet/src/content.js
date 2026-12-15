@@ -143,7 +143,7 @@ const EXPERIENCES = [
 const EDUCATION = [
   {
     school: '北京大学',
-    degree: '法律硕士 · 金融法',
+    degree: '北京大学 2027 届法律硕士（金融法方向）',
     period: '2025.09 — 至今',
     notes: [
       '获北京大学「闳材奖学金」，综测成绩前 30%',

@@ -10,11 +10,11 @@ export const NARROW = window.innerWidth < 700
 
 /** 默认机位：宽屏把星球放右半边，左边留给文字；窄屏退远、压低，让它当地平线用 */
 export const HOME = NARROW
-  ? { theta: 0.96, phi: 0.46, dist: 15.0 }
-  : { theta: 0.96, phi: 0.3, dist: 11.0 }
+  ? { theta: 0.96, phi: 0.32, dist: 20 }
+  : { theta: 0.96, phi: 0.24, dist: 10.65 }
 
 /** 登上某一站时的距离（会随世界形状改写，所以是 let） */
-export let FOCUS_DIST = NARROW ? 12.5 : 10.4
+export let FOCUS_DIST = NARROW ? 12.5 : 8.95
 
 /** 镜头看向的点：星球是原点，平地要抬高一点，否则能看到地平面在画面正中 */
 export const lookAt = new THREE.Vector3(0, 0, 0)
@@ -28,8 +28,8 @@ export const shift = { x: 0, goal: 0 }
 export const damp = (dt, k = 5) => 1 - Math.exp(-dt * k)
 
 export function restingShift(panelOpen) {
-  if (window.innerWidth <= 1024) return 0
-  return panelOpen ? -0.85 : 1.8
+  if (window.innerWidth <= 900) return 0
+  return panelOpen ? -2.05 : 2.12
 }
 
 /** 从当前经度转到目标经度的最短方向：不为了让经度对上而绕大半圈 */
@@ -79,7 +79,7 @@ export function place(camera) {
 export function applyWorld(world = {}) {
   const w = world.kind && world.kind !== 'planet' ? world : null
   if (!w) {
-    Object.assign(HOME, NARROW ? { theta: 0.96, phi: 0.46, dist: 15.0 } : { theta: 0.96, phi: 0.3, dist: 11.0 })
+    Object.assign(HOME, NARROW ? { theta: 0.96, phi: 0.32, dist: 20 } : { theta: 0.96, phi: 0.24, dist: 10.65 })
     Object.assign(rig, HOME)
     Object.assign(goal, HOME)
     lookAt.set(0, 0, 0)
@@ -101,4 +101,13 @@ export function snap() {
   rig.phi = goal.phi
   rig.dist = goal.dist
   shift.x = shift.goal
+}
+
+const offset = new THREE.Vector3()
+const up = new THREE.Vector3()
+export function screenOffset(camera) {
+  const portrait = camera.aspect < .84
+  up.setFromMatrixColumn(camera.matrixWorld, 1)
+  return offset.setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(shift.x)
+    .addScaledVector(up, portrait ? -1.40 : .20)
 }

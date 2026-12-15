@@ -96,6 +96,7 @@ export function show(s) {
   body.innerHTML = panelHtml(s)
   body.scrollTop = 0
   panel.classList.add('is-open')
+  panel.inert = false
   panel.setAttribute('aria-hidden', 'false')
   document.body.classList.add('is-focus')
   dockItems.forEach((b) => {
@@ -107,6 +108,7 @@ export function show(s) {
 
 export function hide() {
   panel.classList.remove('is-open')
+  panel.inert = true
   panel.setAttribute('aria-hidden', 'true')
   document.body.classList.remove('is-focus')
   dockItems.forEach((b) => {

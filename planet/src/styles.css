@@ -1010,3 +1010,77 @@ body.is-touring .galaxy {
     font-size: 10px;
   }
 }
+
+/* The masthead and station controls sit outside the planet's orbit. */
+:root {
+  --text: #fff1dc;
+  --dim: #d5c5b3;
+  --faint: #ac9987;
+}
+
+.masthead {
+  top: clamp(32px, 12vh, 132px);
+  width: min(380px, 32vw);
+}
+
+.masthead__name {
+  font-size: clamp(46px, 5.5vw, 88px);
+  letter-spacing: .08em;
+  margin-bottom: .14em;
+}
+
+.masthead__orbit {
+  margin: 0 0 1.35rem;
+  color: #e3b587;
+  font-family: var(--serif);
+  font-size: clamp(18px, 1.65vi, 26px);
+  letter-spacing: .12em;
+}
+
+.masthead__headline, .masthead__intro {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.tour {
+  padding: 10px 17px;
+  min-height: 44px;
+  border: 1px solid #f6dcb44d;
+  border-radius: 28px;
+  background: #e3b58717;
+  box-shadow: inset 0 1px 0 #fff2db36, 0 5px 20px #0003;
+  backdrop-filter: blur(16px);
+  font-size: 14px;
+}
+
+.tour:hover { background: #e3b58730; }
+
+.dock__item { min-height: 44px; align-items: center; }
+.dock__label { font-size: 14px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+.panel {
+  background: linear-gradient(150deg, #fff2dbf2, #ebd7b9f5);
+  backdrop-filter: blur(22px);
+  box-shadow: inset 1px 0 0 #fff8, -28px 0 70px #040a1080;
+}
+
+.scene-fallback {
+  position: fixed;
+  left: 5vw;
+  top: 52%;
+  padding: 1rem;
+  background: var(--sky);
+}
+
+.no-scene .sunset, .no-scene .hint, .no-scene .masthead__actions { display: none; }
+
+@media (max-width: 900px) {
+  .masthead { inset: 22px 20px auto; width: auto; }
+  .masthead__name { font-size: clamp(36px, 10vw, 60px); }
+  .masthead__orbit { margin-bottom: .65rem; font-size: 17px; }
+  .masthead__actions { margin-top: 12px; }
+  .masthead__links { margin-top: 10px; }
+  .dock__item { gap: 0; }
+  .panel { height: 76dvh; border-radius: 22px 22px 0 0; }
+}
