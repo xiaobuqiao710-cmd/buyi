@@ -55,44 +55,22 @@ export function perform(stage, which) {
     const key = ['', 'lit', 'waiting', 'raised'][stage]
     state[key] = !state[key]
   }
-  score.play(stage)
 }
 
-// Short, opt-in glass harmonics. No audio requests or autoplay.
-let audio
+// Pachelbel P.37, synthesized locally with scripts/canon.cjs.
+let music
 export const score = {
   async toggle() {
-    if (!audio) audio = new AudioContext()
-    else if (audio.state === 'running') {
-      const previous = audio
-      audio = null
-      await previous.close()
+    if (!music) {
+      music = new Audio('./canon.mp3')
+      music.loop = true
+      music.volume = 0.48
+    }
+    if (!music.paused) {
+      music.pause()
       return false
     }
-    await audio.resume()
-    this.play(0)
+    await music.play()
     return true
-  },
-  play(stage) {
-    if (audio?.state !== 'running') return
-    const start = audio.currentTime
-    const notes = [
-      [293.66, 440, 659.25],
-      [659.25, 987.77],
-      [220, 329.63, 493.88, 587.33],
-      [196, 293.66, 392, 783.99],
-    ][stage]
-    notes.forEach((frequency, i) => {
-      const when = start + i * 0.25
-      const tone = audio.createOscillator(),
-        gain = audio.createGain()
-      tone.frequency.value = frequency
-      gain.gain.setValueAtTime(0.0001, when)
-      gain.gain.exponentialRampToValueAtTime(0.044, when + 0.032)
-      gain.gain.exponentialRampToValueAtTime(0.0001, when + 2.36)
-      tone.connect(gain).connect(audio.destination)
-      tone.start(when)
-      tone.stop(when + 2.4)
-    })
   },
 }

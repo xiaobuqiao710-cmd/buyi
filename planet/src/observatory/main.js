@@ -181,7 +181,7 @@ get('.sound').onclick = async (e) => {
   const button = e.currentTarget
   const enabled = await score.toggle()
   button.setAttribute('aria-pressed', String(enabled))
-  button.title = enabled ? '关闭声音' : '开启声音'
+  button.title = enabled ? '暂停《D 大调卡农》' : '播放《D 大调卡农》'
   button.setAttribute('aria-label', button.title)
 }
 import('./scene.js')
