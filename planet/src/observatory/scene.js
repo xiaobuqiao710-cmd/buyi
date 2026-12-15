@@ -1,327 +1,383 @@
 import * as T from 'three'
-import { group, random, tau, glow, bake, face } from './atelier.js'
+import { random, group, glow, chip, ball, bake, tau } from './atelier.js'
+import { asteroid, hill, tufts, wheat, appleTree, dunes } from './garden.js'
+import { chair, volcano, rose, lantern, well, flock } from './models.js'
 import { heavens } from './sky.js'
-import { meadow } from './garden.js'
-import { balloon, library, observatory, rose, telescope } from './models.js'
 
-function moon(scene) {
-  const shape = new T.Shape()
-  shape.moveTo(0.39, 0.94)
-  shape.bezierCurveTo(-1.48, 0.58, -0.69, -1.69, 0.88, -0.52)
-  shape.bezierCurveTo(-0.14, -0.94, -0.53, 0.38, 0.39, 0.94)
-  const geometry = new T.ExtrudeGeometry(shape, {
-    depth: 0.08,
-    bevelSize: 0.017,
-    bevelThickness: 0.013,
-    bevelSegments: 4,
-    curveSegments: 48,
-  })
-  const crescent = new T.Mesh(geometry, new T.MeshBasicMaterial({ color: '#ffda8d' }))
-  crescent.scale.setScalar(0.68)
-  crescent.rotation.z = -0.19
-  scene.add(crescent)
-  glow(crescent, -0.21, 0, 0, 4.5, 0.32, '#ffd79b')
-  glow(crescent, -0.23, -0.24, 0, 2, 0.29, '#ffbb5d')
-  return crescent
-}
-
-function letter(scene) {
-  const mail = group(scene)
-  const sheet = group(mail)
-  for (const side of [-1, 1]) {
-    face(sheet, '#f7d498', [
-      [0, 0, 0.53],
-      [side * 0.84, 0.1, -0.43],
-      [side * 0.12, 0.14, -0.32],
-    ])
-    face(sheet, '#c68e5c', [
-      [0, 0, 0.53],
-      [side * 0.12, 0.14, -0.32],
-      [0, -0.13, -0.41],
-    ])
-  }
-  bake(sheet)
-  return mail
-}
-
-function lights(scene) {
-  const fill = new T.HemisphereLight('#ffecd5', '#885436', 1.1)
-  scene.add(fill)
-  const sun = new T.DirectionalLight('#ffdcac', 2.26)
-  sun.position.set(-5, 8, 5)
-  sun.castShadow = true
-  sun.shadow.mapSize.setScalar(innerWidth < 700 ? 1024 : 2048)
-  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.1, far: 25 })
-  sun.shadow.normalBias = 0.011
-  sun.shadow.bias = -0.00022
-  scene.add(sun)
-  const rim = new T.DirectionalLight('#ff9b55', 3.3)
-  rim.position.set(4, 3, -5)
-  scene.add(rim)
-  const blue = new T.DirectionalLight('#92bcff', 1.25)
-  blue.position.set(4, 2, 2)
-  scene.add(blue)
-  return (value) => {
-    sun.intensity = 1.95 - value * 1.63
-    fill.intensity = 1.07 - value * 0.62
-    rim.intensity = 2.95 - value * 1.92
-    blue.intensity = 1.12 - value * 0.36
-    scene.backgroundIntensity = 1 - value * 0.62
-  }
-}
-
-// Azimuth, elevation, distance, target height, horizontal framing.
-const views = [
-  [0.12, 0.135, 12.55, 1.57, 0.171],
-  [-0.55, 0.12, 9.35, 1.89, 0.187],
-  [0.72, 0.22, 8.35, 1.13, 0.167],
-  [-1.16, 0.29, 7.47, 1.08, 0.142],
-  [-0.68, 0.01, 8.55, 2.19, 0.204],
+const perspectives = [
+  // Distance, camera height, gaze height, heading
+  [11.18, 1.85, -1.25, 0.12],
+  [12.2, 1.28, 1.03, 0.26],
+  [8.8, 1.76, 1.12, -0.17],
+  [8.75, 2.97, 1.03, 0.31],
 ]
+const ease = (x) => x * x * (3 - 2 * x)
+const clamp = T.MathUtils.clamp
 
-export function createScene(canvas, visit, motion) {
-  const renderer = new T.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: false,
-    powerPreference: 'high-performance',
-  })
+function footprints(parent) {
+  const tracks = []
+  for (let i = 0; i < 15; i++) {
+    const z = -0.47 + i * 0.218,
+      x = 0.38 * Math.sin(z * 1.4) + (i % 2 ? 0.116 : -0.106)
+    const paw = group(parent, x, hill(x, z, 5.3) + 0.014, z)
+    paw.rotation.x = Math.asin(z / 5.3)
+    ball(paw, '#865324', 0, 0, 0, 0.061, 0.012, 0.056)
+    for (let j = -1; j < 2; j++)
+      ball(paw, '#865324', j * 0.047, 0, 0.068 - 0.013 * Math.abs(j), 0.018, 0.01, 0.023)
+    bake(paw)
+    tracks.push(paw)
+  }
+  return (progress) =>
+    tracks.forEach((paw, i) => {
+      paw.visible = i < progress * tracks.length
+    })
+}
+
+function buildWorlds(scene) {
+  const worlds = perspectives.map((_, i) => group(scene, 22 * i, 0, 0))
+  const [home, small, field, desert] = worlds
+  const stone = asteroid(home, 2.4, '#efbb6f', '#765345')
+  tufts(home, 2.4, 462)
+  const seat = chair(home)
+  const flower = rose(home)
+  flower.garden.scale.setScalar(1.23)
+  const smoke = [volcano(home, -1.57, -0.6, 1.19, true), volcano(home, 1.7, -0.46, 0.84, true)]
+  volcano(home, -1.69, 0.87, 0.76, false)
+  const lampGround = asteroid(small, 1.29, '#b49778', '#535470')
+  const lamp = lantern(small)
+  const meadow = asteroid(field, 5.3, '#d5a056', '#865945')
+  const wind = wheat(field)
+  const tracks = footprints(field)
+  appleTree(field)
+  const sand = asteroid(desert, 6.6, '#efbf80', '#b16845')
+  const water = well(desert)
+  const ridges = dunes(desert)
+  const pebbles = group(desert)
+  for (let i = 0; i < 200; i++) {
+    const a = random() * tau,
+      r = 1.36 + random() * 4
+    const x = r * Math.sin(a),
+      z = r * Math.cos(a)
+    chip(
+      pebbles,
+      i % 2 ? '#be895d' : '#a77048',
+      x,
+      hill(x, z, 6.6),
+      z,
+      0.04 + random() * 0.15,
+      random() * 0.091,
+      0.066,
+    )
+  }
+  bake(pebbles)
+  const hits = [
+    [stone, seat, flower.garden],
+    [lampGround, lamp.lamp],
+    [meadow],
+    [sand, water.frame, water.pail, water.wheel],
+  ]
+  for (const [i, targets] of hits.entries()) {
+    for (const target of targets.slice(1))
+      target.traverse((o) => {
+        if (o.isMesh) o.userData.action = i === 0 && target === flower.garden ? 'rose' : 'primary'
+      })
+  }
+  meadow.userData.action = 'primary'
+  return { worlds, hits, seat, flower, smoke, lamp, wind, tracks, water, ridges, birds: flock(home) }
+}
+
+function makeLights(scene) {
+  const ambient = new T.HemisphereLight('#fff0d3', '#9686a0', 1.34)
+  const key = new T.DirectionalLight('#ffdfaa', 2.23)
+  key.castShadow = true
+  key.shadow.mapSize.setScalar(innerWidth < 740 ? 1024 : 2048)
+  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.1, far: 24 })
+  key.shadow.normalBias = 0.013
+  key.shadow.bias = -0.0003
+  const bounce = new T.DirectionalLight('#a3c5fc', 0.63)
+  const edge = new T.DirectionalLight('#ffb55c', 3.2)
+  scene.add(ambient, key, key.target, bounce, bounce.target, edge, edge.target)
+  return (x, day) => {
+    key.target.position.x = bounce.target.position.x = edge.target.position.x = x
+    key.position.set(x - 4, 7, 3)
+    bounce.position.set(x + 1, 1, 6)
+    edge.position.set(x + 4, 3, -6)
+    key.intensity = 0.27 + day * 1.97
+    ambient.intensity = 0.59 + day * 0.95
+    edge.intensity = 0.52 + day * 3.46
+  }
+}
+
+export function createScene(canvas, act, go, motion) {
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
-  renderer.shadowMap.needsUpdate = true
   renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.07
-  const camera = new T.PerspectiveCamera(36, 1, 0.1, 80)
+  renderer.toneMappingExposure = 1.04
+  const camera = new T.PerspectiveCamera(39, 1, 0.1, 78)
   const scene = new T.Scene()
-  random(1937)
-  const paintSky = heavens(scene)
-  const illuminate = lights(scene)
-  const time = meadow(scene)
-  const house = observatory(scene)
-  const books = library(scene)
-  const bloom = rose(scene)
-  const scope = telescope(scene, 1.95, 0.12, 1.23, 1.14)
-  scope.rotation.y = -0.39
-  bake(scope)
-  const air = balloon(scene)
-  const crescent = moon(scene)
-  const plane = letter(scene)
-  // The moving balloon and paper plane never leave stale shadows on the hill.
-  for (const moving of [air, plane])
-    moving.traverse((o) => {
-      o.castShadow = false
-    })
-  const fly = []
-  for (let i = 0; i < 44; i++) {
-    const spark = glow(
-      scene,
-      (random() - 0.5) * 9,
-      0.16 + random() * 2.6,
-      random() * 4,
-      0.047 + random() * 0.105,
-      0.8,
-      '#ffda75',
-    )
-    fly.push({ spark, base: spark.position.clone() })
+  random(612)
+  const paint = heavens(scene)
+  const light = makeLights(scene)
+  const { worlds, hits, seat, flower, smoke, lamp, wind, tracks, water, ridges, birds } = buildWorlds(scene)
+  const floating = []
+  for (let i = 0; i < 170; i++) {
+    const sprite = glow(scene, 0, 0, 0, 0.042 + random() * 0.123, 0.6, '#ffdd8b')
+    floating.push({ sprite, x: (random() - 0.5) * 80 + 32, y: random() * 8 - 3, z: (random() - 0.5) * 9 })
   }
-  const tooltip = document.querySelector('.object-name')
-  let night = 0,
-    nightTarget = 0
-  const targets = [house, scope, books, air, bloom]
-  const picks = []
-  targets.forEach((target, index) =>
-    target.traverse((obj) => {
-      if (obj.isMesh) {
-        obj.userData.chapter = index + 1
-        picks.push(obj)
-      }
-    }),
-  )
-  let compact,
-    width,
+  const ray = new T.Raycaster(),
+    pointer = new T.Vector2()
+  const hint = document.querySelector('.object-name')
+  let width,
     height,
-    chapter = 0,
+    portrait,
+    frame,
     last = 0,
-    elapsed = 0,
-    frame
-  let dragAngle = 0,
-    tilt = 0,
-    zoom = 1,
+    t = 0,
+    stage = 0
+  let drag,
+    rotation = 0,
+    lean = 0,
     mouseX = 0,
     mouseY = 0
-  // Two damped stages give chapter changes a soft departure as well as a soft landing.
-  const approach = [...views[0]]
-  const rig = [...views[0]]
-  let aimX = 0,
-    aimZ = 0,
-    framing = 0
-  const centers = [
-    [0, 0],
-    [0.27, -0.32],
-    [1.86, 1.19],
-    [-1.91, 1.05],
-    [-3.49, -0.72],
-  ]
-  function magnification() {
-    if (compact) return Math.max(1.21, 0.79 / camera.aspect)
-    return Math.max(1, 1.48 / camera.aspect)
-  }
-  const look = new T.Vector3()
-  const pointer = new T.Vector2(),
-    ray = new T.Raycaster()
-  let dragging
+  let departure = 0,
+    flight = 1,
+    position = 0,
+    angle = 0,
+    offset = 0,
+    zoom = 0,
+    cover = 0,
+    sunset = 0,
+    chairAngle = 0,
+    lit = 0,
+    near = 0,
+    raised = 0
+  let state
   function resize() {
     width = canvas.clientWidth
     height = canvas.clientHeight
-    compact =
-      matchMedia('(max-width:799px), (max-aspect-ratio:1.08/1)').matches && !(height <= 600 && width > height)
+    portrait = width / height < 1.08
     camera.aspect = width / height
     renderer.setPixelRatio(
-      Math.min(devicePixelRatio, compact ? 1.55 : 1.65, Math.sqrt(3300000 / (width * height))),
+      Math.min(devicePixelRatio, portrait ? 1.6 : 1.75, Math.sqrt(3200000 / (width * height))),
     )
     renderer.setSize(width, height, false)
     renderer.shadowMap.needsUpdate = true
   }
-  function pick(event) {
-    pointer.set((event.clientX / width) * 2 - 1, 1 - (event.clientY / height) * 2)
+  function actionAt(e) {
+    if (flight < 0.9) return
+    pointer.set((2 * e.clientX) / width - 1, 1 - (2 * e.clientY) / height)
     ray.setFromCamera(pointer, camera)
-    return ray.intersectObjects(picks, false)[0]?.object.userData.chapter
+    return ray.intersectObjects(hits[stage], true)[0]?.object.userData.action
   }
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || dragging) return
-    tooltip.hidden = true
-    dragging = { id: e.pointerId, x: e.clientX, y: e.clientY, angle: dragAngle }
+    if (e.button !== 0 || drag) return
+    hint.hidden = true
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, rotation, lean }
     canvas.setPointerCapture(e.pointerId)
   })
   canvas.addEventListener('pointermove', (e) => {
-    if (dragging && e.pointerId === dragging.id) {
-      dragAngle = dragging.angle - (e.clientX - dragging.x) * 0.005
+    if (drag) {
+      if (drag.id !== e.pointerId) return
+      rotation = drag.rotation - (e.clientX - drag.x) * 0.0065
+      lean = clamp(drag.lean + (e.clientY - drag.y) * 0.006, -0.55, 2)
       canvas.style.cursor = 'grabbing'
-    } else if (!dragging) {
+      if (!motion()) refresh()
+    } else {
       mouseX = e.clientX / width - 0.5
       mouseY = e.clientY / height - 0.5
-      const hit = pick(e)
+      const hit = actionAt(e)
       canvas.style.cursor = hit ? 'pointer' : 'grab'
-      tooltip.hidden = !hit || compact || e.pointerType !== 'mouse'
-      if (!tooltip.hidden) {
-        tooltip.textContent =
-          hit === 5
-            ? document.querySelector('.night').title
-            : document.querySelectorAll('nav a')[hit - 1].textContent
-        tooltip.style.transform =
-          'translate(' + Math.min(e.clientX + 18, width - 128) + 'px,' + Math.max(8, e.clientY - 43) + 'px)'
+      hint.hidden = !hit || portrait || e.pointerType !== 'mouse'
+      if (!hint.hidden) {
+        hint.textContent = document.querySelector(hit === 'rose' ? '.rose' : '.begin').textContent
+        hint.style.transform =
+          'translate(' + Math.min(width - 148, e.clientX + 14) + 'px,' + Math.max(10, e.clientY - 44) + 'px)'
       }
     }
   })
-  canvas.addEventListener('pointerleave', () => {
-    tooltip.hidden = true
-    mouseX = mouseY = 0
-  })
   canvas.addEventListener('pointerup', (e) => {
-    if (!dragging || dragging.id !== e.pointerId) return
-    const dx = e.clientX - dragging.x,
-      dy = e.clientY - dragging.y
-    dragging = null
-    canvas.style.cursor = 'grab'
+    if (!drag || drag.id !== e.pointerId) return
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y
+    drag = null
     if (Math.hypot(dx, dy) < 7) {
-      const hit = pick(e)
-      if (hit === 5) document.querySelector('.night').click()
-      else if (hit) visit(hit)
-    } else if (Math.abs(dy) > 54 && Math.abs(dx) < Math.abs(dy) * 0.65) visit(chapter - Math.sign(dy))
+      const hit = actionAt(e)
+      if (hit) act(hit)
+    } else if (e.pointerType === 'touch' && Math.abs(dy) > 62 && Math.abs(dy) > Math.abs(dx) * 1.5)
+      go(stage - Math.sign(dy))
   })
   canvas.addEventListener('lostpointercapture', () => {
-    dragging = null
+    drag = null
     canvas.style.cursor = 'grab'
   })
-  function render(now) {
-    const dt = Math.min((now - last) / 1000, 0.07)
+  canvas.addEventListener('pointerleave', () => {
+    hint.hidden = true
+    mouseX = mouseY = 0
+  })
+  const up = new T.Vector3(0, 1, 0),
+    normal = new T.Vector3()
+  const view = [...perspectives[0]]
+  let day = 1,
+    warmth = 1,
+    sunY = 0.74,
+    turn = 0
+  function draw(now) {
+    const dt = Math.min((now - last) / 1000, 0.05)
     last = now
-    const animate = motion()
-    if (animate) elapsed += dt
-    const t = elapsed
-    const blend = animate ? 1 - Math.exp(-dt * 5.2) : 1
-    const goal = views[chapter]
-    const targetAngle = goal[0] + dragAngle + (animate && !dragging ? mouseX * 0.085 : 0)
-    approach[0] +=
-      Math.atan2(Math.sin(targetAngle - approach[0]), Math.cos(targetAngle - approach[0])) *
-      (dragging ? 1 : blend)
-    for (let i = 1; i < 5; i++) approach[i] += (goal[i] - approach[i]) * blend
-    for (let i = 0; i < 5; i++) rig[i] += (approach[i] - rig[i]) * (dragging ? 1 : blend)
-    tilt += ((animate ? mouseY * 0.047 : 0) - tilt) * blend
-    zoom += (magnification() - zoom) * blend
-    night += (nightTarget - night) * (animate ? 1 - Math.exp(-dt * 2.3) : 1)
-    illuminate(night)
-    const [x, z] = centers[chapter]
-    aimX += ((compact && chapter === 4 ? -2.64 : x) - aimX) * blend
-    aimZ += (z - aimZ) * blend
-    framing += ((chapter ? -0.338 : 0.14) - framing) * blend
-    const [angle, elev, distance, level, shift] = rig
-    const d = distance * zoom
-    const aim = level
-    camera.position.set(aimX + Math.sin(angle) * d, aim + (elev + tilt) * d, aimZ + Math.cos(angle) * d)
-    look.set(aimX, aim, aimZ)
-    camera.lookAt(look)
+    const playing = motion()
+    if (playing) t += dt
+    const damp = (v, target, k = 4) => (playing ? T.MathUtils.lerp(v, target, 1 - Math.exp(-k * dt)) : target)
+    if (stage === 1 && playing) turn += (dt * tau) / 60
+    const arrived = flight === 1
+    flight = playing ? Math.min(1, flight + dt / 1.55) : 1
+    position = T.MathUtils.lerp(departure, stage, ease(flight))
+    const transit = Math.sin(Math.PI * flight) ** 2
+    const x = position * 22
+    for (let i = 0; i < 4; i++) {
+      worlds[i].visible = Math.abs(position - i) < 0.86 && (i === stage || Math.abs(departure - i) < 0.86)
+      view[i] = damp(view[i], perspectives[stage][i])
+    }
+    // A flight pulls away from the ground before descending into the next landscape.
+    const yaw = rotation + (playing && !drag ? mouseX * 0.125 : 0)
+    angle += Math.atan2(Math.sin(yaw - angle), Math.cos(yaw - angle)) * (drag ? 1 : damp(0, 1, 6))
+    offset = damp(offset, lean + (playing ? mouseY * 0.32 : 0))
+    cover = damp(cover, state.open ? 1 : 0, 3)
+    lit = damp(lit, state.lit ? 1 : 0, 3.3)
+    raised = damp(raised, state.raised ? 1 : 0, 2)
+    near = damp(near, state.waiting ? 1 : 0, 0.57)
+    if (state.seen !== sunset) {
+      sunset = Math.min(state.seen, sunset + (playing ? dt * 0.235 : 1))
+    }
+    const phase = state.seen ? clamp(1 - (state.seen - sunset), 0, 1) : 0
+    const sunsetProgress = state.seen ? ease(phase) : 0
+    chairAngle = damp(chairAngle, state.seen * 0.59, 2.3)
+    const chairX = 1.097 * Math.cos(chairAngle),
+      chairZ = 1.097 * Math.sin(chairAngle) + 0.1
+    seat.position.set(chairX, hill(chairX, chairZ) - 0.017, chairZ)
+    seat.quaternion.setFromUnitVectors(up, normal.set(chairX, seat.position.y + 2.4, chairZ).normalize())
+    seat.rotateY(-0.93 - chairAngle)
+    flower.lid.position.set(-cover * 0.75, Math.sin(Math.PI * cover) * 0.98 - cover * 0.28, -cover * 0.24)
+    flower.lid.rotation.z = cover * 0.22
+    birds(t)
+    smoke.forEach((update) => update(t))
+    lamp.set(lit * (0.98 + 0.02 * Math.sin(t * 7)))
+    tracks(near)
+    wind.value = t
+    water.set(raised, t)
+    const first = stage === 0
+    const seated = first && state.seen > 0 && !state.open && !state.wide
+    const aim = first
+      ? state.wide
+        ? 0
+        : state.open
+          ? 0.48
+          : seated
+            ? 0.75
+            : 0
+      : stage === 2
+        ? near * 0.28
+        : stage === 3
+          ? raised * 0.24
+          : 0
+    zoom = damp(zoom, aim, 2.65)
+    const ratio = portrait ? Math.max(1.56, 0.78 / camera.aspect) : Math.max(1, 1.39 / camera.aspect)
+    const distance = (view[0] * (1 - zoom * 0.68) + transit * 7.8) * ratio
+    const localAngle = Math.atan2(Math.sin(chairAngle), Math.cos(chairAngle))
+    const heading = angle + view[3] - localAngle * (1 - ease(clamp(position, 0, 1)))
+    ridges.rotation.y = heading
+    const elevation = view[1] + offset + transit * 4.3
+    camera.position.set(x + Math.sin(heading) * distance, elevation, Math.cos(heading) * distance)
+    camera.lookAt(x, view[2] + (first ? zoom * 2.13 : 0) + transit, 0)
+    const shift = portrait ? 0 : width * (0.145 - 0.06 * transit)
     camera.setViewOffset(
       width,
       height,
-      compact ? 0 : -width * shift,
-      compact ? -height * framing : 0,
+      -shift,
+      portrait ? -height * (0.026 + 0.033 * Math.max(0, 1 - Math.abs(position - 1))) : 0,
       width,
       height,
     )
     camera.updateMatrixWorld()
-    paintSky(angle, camera.aspect, compact)
-    const moonAngle = angle * 0.64 + 0.265 + Math.min(0, aimX) * 0.069
-    crescent.position.set(Math.sin(moonAngle) * 6, 4.36, -Math.cos(moonAngle) * 6)
-    crescent.rotation.y = angle
-    air.position.x = compact ? -2.66 : -3.49
-    air.scale.setScalar(compact ? 0.83 : 1)
-    air.position.y = 2.84 + Math.sin(t * 0.69) * 0.122
-    air.rotation.z = Math.sin(t * 0.51) * 0.047
-    air.rotation.y = t * 0.071
-    plane.position.set(
-      3.6 * Math.cos(t * 0.223 + 0.14),
-      2.03 + 0.49 * Math.sin(t * 0.52),
-      3.6 * Math.sin(t * 0.223 + 0.14),
+    const highSun = portrait ? 0.63 : 0.745
+    const lightBlend = playing ? 1 - Math.exp(-dt * 4.7) : 1
+    let targetDay = 1,
+      targetWarmth = 1,
+      targetSun = highSun
+    if (first) {
+      targetDay = 1 - 0.91 * sunsetProgress * (state.wide || state.open ? 0 : 1)
+      targetSun = highSun - 0.47 * sunsetProgress * (state.wide || state.open ? 0 : 1)
+    } else if (stage === 1) {
+      targetDay = 0.07 + 0.75 * Math.max(0, -Math.cos(turn))
+      targetWarmth = 0.26
+      targetSun = 0.42 - 0.29 * Math.cos(turn)
+    } else if (stage === 2) {
+      targetDay = 0.93
+      targetWarmth = 0.83
+    } else {
+      targetDay = 0.29 + raised * 0.69
+      targetSun = 0.395 + raised * (highSun - 0.415)
+    }
+    day = T.MathUtils.lerp(day, targetDay, lightBlend)
+    warmth = T.MathUtils.lerp(warmth, targetWarmth, lightBlend)
+    sunY = T.MathUtils.lerp(sunY, targetSun, lightBlend)
+    light(x, day)
+    paint(
+      camera.aspect,
+      heading + position * 0.98 + (stage === 1 ? turn : 0),
+      t,
+      day,
+      portrait ? 0.81 : 0.854,
+      sunY,
+      warmth,
+      transit,
     )
-    plane.rotation.set(-0.12 * Math.cos(t * 0.52), -t * 0.223 - 0.14, 0.21 * Math.sin(t * 0.46))
-    plane.scale.setScalar(0.34)
-    fly.forEach(({ spark, base }, i) => {
-      spark.position.x = base.x + Math.cos(i + t * 0.53) * 0.16
-      spark.position.y = base.y + Math.sin(i + t * 0.82) * 0.188
-      spark.material.opacity = 0.48 + 0.45 * Math.sin(i * 4.1 + t * 1.8)
-    })
-    time.value = t
+    for (const [i, { sprite, x: px, y, z }] of floating.entries()) {
+      sprite.visible = Math.abs(px - x) < 11
+      if (!sprite.visible) continue
+      sprite.position.set(px + 0.19 * Math.cos(t * 0.28 + i), y + 0.19 * Math.sin(t * 0.62 + i), z)
+      sprite.material.opacity = 0.57 + 0.36 * Math.sin(t * 1.73 + i)
+    }
+    if (
+      !arrived ||
+      Math.abs(raised - Number(state.raised)) > 0.001 ||
+      Math.abs(cover - Number(state.open)) > 0.001 ||
+      Math.abs(chairAngle - state.seen * 0.59) > 0.001
+    )
+      renderer.shadowMap.needsUpdate = true
     renderer.render(scene, camera)
-    if (animate) frame = requestAnimationFrame(render)
+    if (playing) frame = requestAnimationFrame(draw)
   }
   function refresh() {
     cancelAnimationFrame(frame)
-    if (!document.hidden) frame = requestAnimationFrame(render)
+    if (!document.hidden) frame = requestAnimationFrame(draw)
   }
+  resize()
   window.addEventListener('resize', () => {
     resize()
     refresh()
   })
   document.addEventListener('visibilitychange', refresh)
-  canvas.addEventListener('pointermove', () => {
-    if (!motion() && dragging) refresh()
-  })
-  resize()
-  zoom = magnification()
-  framing = 0.14
-  refresh()
   return {
     refresh,
-    setNight(value) {
-      nightTarget = Number(value)
-      refresh()
-    },
-    focus(index) {
-      tooltip.hidden = true
-      chapter = index
-      dragAngle = mouseX = mouseY = 0
+    focus(index, values, reset) {
+      hint.hidden = true
+      if (!state) {
+        position = index
+        Object.assign(view, perspectives[index])
+      }
+      if (index !== stage && state) {
+        departure = position
+        flight = 0
+        turn = 0
+      } else if (!state) departure = index
+      if (reset || stage !== index) rotation = lean = mouseX = mouseY = 0
+      stage = index
+      // A quick second click restarts the descent instead of queueing long sunsets.
+      if (values.seen - sunset > 1) sunset = values.seen - 1
+      state = values
+      renderer.shadowMap.needsUpdate = true
       refresh()
     },
   }

@@ -1,161 +1,214 @@
 import * as T from 'three'
-import {
-  random,
-  tau,
-  group,
-  drum,
-  rod,
-  ball,
-  box,
-  chip,
-  bake,
-  glow,
-  brass,
-  oak,
-  iron,
-  fire,
-} from './atelier.js'
+import { group, random, tau, chip, rod, ball, bake } from './atelier.js'
 
-function hill(x, z) {
+// The upper surface and the props use the same elevation function.
+function ripple(x, y, z) {
   return (
-    Math.sqrt(Math.max(0, 5.4 ** 2 - x * x - z * z)) -
-    4.92 +
-    0.068 * Math.sin(x * 3 + z) * Math.cos(z * 2.6) +
-    0.038 * Math.cos(z * 5 + x)
+    0.052 * Math.sin(3 * x + z) * Math.sin(4 * z + y) +
+    0.022 * Math.sin(8 * y - 3 * x) * Math.cos(z * 8 + x) +
+    0.009 * Math.cos(x * 19 + z * 16)
   )
 }
-function trail(z) {
-  return 0.19 + Math.sin((z - 1.1) * 2.06) * 0.48 - z * 0.22
+export function hill(x, z, r = 2.4) {
+  const y = Math.sqrt(Math.max(0, r * r - x * x - z * z))
+  return y - r + (ripple(x, y, z) * y) / r
+}
+export function asteroid(parent, r, ground, subsoil) {
+  const geo = new T.SphereGeometry(r, 112, 84)
+  const p = geo.attributes.position,
+    colors = []
+  const c = new T.Color(),
+    top = new T.Color(ground),
+    base = new T.Color(subsoil)
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i)
+    const drift = ripple(x, y, z)
+    const m = 1 + drift / r
+    p.setXYZ(i, x, y * m - r, z)
+    const seam = 0.094 * Math.sin(x * 5 + y * 2) + drift * 1.4 + 0.043 * Math.cos(14 * z + 6 * y)
+    const crust = T.MathUtils.smoothstep(y / r + seam, 0.32, 0.94)
+    c.copy(base).lerp(top, crust)
+    const grain = 0.9 + random() * 0.22 + drift * 1.2 + 0.052 * Math.sin(19 * y + 7 * x + 6 * z)
+    c.multiplyScalar(grain)
+    colors.push(c.r, c.g, c.b)
+  }
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  geo.computeVertexNormals()
+  const rock = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }))
+  rock.receiveShadow = true
+  parent.add(rock)
+  const marks = group(parent)
+  for (let i = 0; i < 320; i++) {
+    const y = (random() * 2 - 1) * r,
+      a = random() * tau
+    const span = Math.sqrt(r * r - y * y)
+    const x = Math.cos(a) * span,
+      z = Math.sin(a) * span
+    const size = 0.018 + random() ** 4 * r * 0.058
+    const stone = chip(
+      marks,
+      y > r * 0.66 ? '#a97045' : i % 3 ? subsoil : '#7b5344',
+      x,
+      y - r,
+      z,
+      size,
+      size * 0.67,
+      size * 1.25,
+    )
+    stone.rotation.set(a, i, 0.3)
+  }
+  bake(marks)
+  return rock
 }
 
-export function meadow(parent) {
-  const land = new T.SphereGeometry(5.4, 128, 68)
-  const colors = []
-  const vertices = land.attributes.position
-  const tint = new T.Color()
-  for (let i = 0; i < vertices.count; i++) {
-    const x = vertices.getX(i),
-      z = vertices.getZ(i),
-      y = vertices.getY(i)
-    vertices.setY(i, y > 0 ? hill(x, z) : y - 4.92)
-    const value = Math.sin(x * 2 + z) * 0.09 + Math.cos(z * 4 - x) * 0.038 + random() * 0.06
-    tint.setHSL(0.095 + value * 0.26, 0.43, Math.max(0.11, 0.38 + value - (5.4 - y) * 0.085))
-    colors.push(tint.r, tint.g, tint.b)
-  }
-  land.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  land.computeVertexNormals()
-  const mesh = new T.Mesh(land, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }))
-  mesh.receiveShadow = true
-  parent.add(mesh)
-  const details = group(parent)
-  const grass = [],
-    shades = []
-  function blade(x, y, z, angle, length, width, shade) {
-    const dx = width * Math.cos(angle),
-      dz = width * Math.sin(angle)
-    grass.push(
-      x - dx,
-      y,
-      z - dz,
-      x + dx,
-      y,
-      z + dz,
-      x + length * 0.46 * Math.sin(angle),
-      y + length,
-      z + length * 0.42 * Math.cos(angle),
-    )
-    tint.set(shade)
-    for (const f of [0.36, 0.54, 1.4]) shades.push(tint.r * f, tint.g * f, tint.b * f)
-  }
-  const straws = ['#d78831', '#e1a443', '#ddad54', '#907637', '#847438', '#8f913f', '#d7a759']
-  for (let i = 0; i < 26500; i++) {
-    const x = random() * 10 - 5,
-      z = random() * 8 - 3.5
-    if (x * x + z * z > 24 || (z > 1 && Math.abs(x - trail(z)) < 0.34 + random() * 0.2)) continue
-    const y = hill(x, z) - 0.014
-    const s = 0.059 + random() * 0.166
-    const shade = straws[Math.floor(random() * straws.length)]
-    blade(x, y, z, random() * tau, s, s * 0.071, shade)
-    if (i % 5 === 0) blade(x, y, z, random() * tau, s * 1.2, s * 0.083, shade)
-    if (i % 62 === 0) {
-      const head = random() > 0.47 ? '#f1cc80' : random() < 0.54 ? '#b93620' : '#df602b'
-      rod(details, '#697241', [x, y, z], [x + 0.055, y + s + 0.079, z], 0.007)
-      for (let k = 0; k < 4; k++) {
-        const angle = (k * tau) / 4
-        chip(
-          details,
-          head,
-          x + 0.055 + 0.034 * Math.cos(angle),
-          y + s + 0.08,
-          z + 0.036 * Math.sin(angle),
-          0.043,
-          0.033,
-          0.042,
-        )
-      }
-      chip(details, '#ffad24', x + 0.055, y + s + 0.109, z, 0.022, 0.022, 0.022)
+export function tufts(parent, r, count) {
+  const plants = group(parent)
+  for (let i = 0; i < count; i++) {
+    const a = random() * tau,
+      span = Math.sqrt(random()) * r * 0.97
+    const x = span * Math.sin(a),
+      z = span * Math.cos(a),
+      y = hill(x, z, r)
+    const tuft = group(plants, x, y - 0.013, z)
+    tuft.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(x, y + r, z).normalize())
+    const height = 0.03 + 0.13 * random()
+    for (let j = -1; j < 2; j++) {
+      const blade = chip(
+        tuft,
+        i % 4 ? '#cea044' : '#827838',
+        j * 0.025,
+        height * 0.45,
+        0,
+        0.012,
+        height * 0.62,
+        0.016,
+      )
+      blade.rotation.z = -j * 0.39
     }
-    if (i % 85 === 0) chip(details, '#926943', x, y, z, s * 0.88, s * 0.52, s * 0.73)
+    if (i % 11 === 0) chip(tuft, '#fff1b4', 0, height, 0, 0.032, 0.026, 0.031)
   }
-  const field = new T.BufferGeometry()
-  field.setAttribute('position', new T.Float32BufferAttribute(grass, 3))
-  field.setAttribute('color', new T.Float32BufferAttribute(shades, 3))
-  field.computeVertexNormals()
-  const time = { value: 0 }
-  const straw = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide })
+  bake(plants)
+}
+
+export function wheat(parent) {
+  const positions = [],
+    heights = [],
+    colors = []
+  const color = new T.Color()
+  const blade = (x, y, z, h, w, shade) => {
+    color.set(shade)
+    for (const [dx, dy, k] of [
+      [-w, 0, 0.55],
+      [w, 0, 0.8],
+      [0, h, 1.3],
+    ]) {
+      positions.push(x + dx, y + dy, z)
+      colors.push(color.r * k, color.g * k, color.b * k)
+      heights.push(dy / h)
+    }
+  }
+  for (let i = 0; i < 7400; i++) {
+    const a = random() * tau,
+      radius = Math.sqrt(random()) * 4.16
+    const x = Math.sin(a) * radius,
+      z = Math.cos(a) * radius
+    if (Math.abs(x - Math.sin(z * 1.4) * 0.38) < 0.37 && z > -0.5) continue
+    const y = hill(x, z, 5.3) - 0.03
+    const h = 0.27 + random() * 0.42
+    const shade = i % 4 ? '#f2b64f' : '#c5822e'
+    blade(x, y, z, h, 0.018, shade)
+    blade(x + 0.026, y, z, h * 0.72, 0.034, '#bf8b34')
+    for (let j = 0; j < 4; j++) {
+      const tip = 0.72 + j * 0.071
+      const offset = (j % 2 ? 1 : -1) * 0.012
+      blade(x + offset, y + h * tip, z, h * 0.16, 0.022, j % 2 ? '#f8c86d' : '#ffe39a')
+      heights.splice(-3, 3, tip, tip, tip + 0.16)
+    }
+  }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  geo.setAttribute('tip', new T.Float32BufferAttribute(heights, 1))
+  geo.computeVertexNormals()
+  const wind = { value: 0 }
+  const straw = new T.MeshStandardMaterial({ side: T.DoubleSide, vertexColors: true })
   straw.onBeforeCompile = (shader) => {
-    shader.uniforms.wind = time
+    shader.uniforms.wind = wind
     shader.vertexShader =
-      'uniform float wind;\n' +
+      'uniform float wind; attribute float tip;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
-      #include <begin_vertex>
-      float tip = step(1.5,mod(float(gl_VertexID),3.0));
-      transformed.x += tip * .048 * sin(wind * 1.35 + position.x * 2.4 + position.z * 1.84);
-    `,
+     #include <begin_vertex>
+     float sway=.12*sin(2.4*wind+position.x*1.8+position.z*1.1)+.049*sin(3.*wind+position.z*3.);
+     transformed.x+=tip*tip*(sway+.08);
+   `,
       )
   }
-  const fieldMesh = new T.Mesh(field, straw)
-  fieldMesh.receiveShadow = true
-  parent.add(fieldMesh)
-  for (let i = 0; i < 16; i++) {
-    const z = 1.44 + i * 0.204,
-      x = trail(z)
-    const step = chip(details, i % 3 ? '#e5b57d' : '#d49b68', x, hill(x, z) + 0.017, z, 0.48, 0.059, 0.23)
-    step.rotation.x = Math.asin(z / 5.4)
-    step.rotation.y = 0.3 * Math.sin(z * 2)
-  }
-  for (const [x, z] of [
-    [-0.92, 1.85],
-    [2.56, 0.24],
-    [-2.74, 0.16],
-    [-1.6, 3.1],
-  ]) {
-    const y = hill(x, z)
-    drum(details, iron, x, y + 0.34, z, 0.032, 0.78)
-    drum(details, brass, x, y + 0.63, z, 0.126, 0.078)
-    drum(details, fire, x, y + 0.77, z, 0.085, 0.222, 0.089, 6, true)
-    drum(details, iron, x, y + 0.946, z, 0.164, 0.144, 0.024, 6)
-    for (let k = 0; k < 3; k++) {
-      const a = (k * tau) / 3
-      drum(details, iron, x + 0.09 * Math.cos(a), y + 0.775, z + 0.09 * Math.sin(a), 0.01, 0.255)
+  const field = new T.Mesh(geo, straw)
+  field.receiveShadow = true
+  parent.add(field)
+  return wind
+}
+
+export function appleTree(parent) {
+  const tree = group(parent, -0.84, -0.21, -0.94)
+  tree.scale.setScalar(0.82)
+  const branch = (a, b, r) => rod(tree, '#613628', a, b, r)
+  branch([0, 0, 0], [0.28, 1.19, 0], 0.188)
+  branch([0.28, 1.15, 0], [0.04, 2.17, -0.08], 0.145)
+  for (let i = 0; i < 14; i++) {
+    const a = (tau * i) / 14,
+      x = 1.29 * Math.cos(a),
+      z = Math.sin(a)
+    const y = 2.03 + random() * 0.73
+    branch([0.17, 1.18 + random() * 0.51, 0], [x * 0.83, y, z * 0.8], 0.071)
+    chip(tree, i % 3 ? '#859052' : '#ad9f42', x, y, z, 0.74, 0.52, 0.65).rotation.y = a
+    for (let j = 0; j < 41; j++) {
+      const direction = random() * tau,
+        v = random() * 2 - 1,
+        s = Math.sqrt(1 - v * v)
+      const px = x + 0.68 * s * Math.cos(direction),
+        py = y + 0.48 * v,
+        pz = z + 0.62 * s * Math.sin(direction)
+      chip(
+        tree,
+        ['#84954b', '#63773c', '#b9b658', '#a9aa47'][j % 4],
+        px,
+        py,
+        pz,
+        0.198,
+        0.099,
+        0.159,
+      ).rotation.set(a, direction, v)
     }
-    glow(parent, x, y + 0.77, z, 1.37, 0.92)
+    chip(tree, '#a4a34e', x * 0.58, y + 0.41, z * 0.54, 0.88, 0.69, 0.79).rotation.z = a
+    for (let k = 0; k < 3; k++)
+      ball(tree, '#a5381e', x + random() * 0.53 - 0.265, y - 0.441, z + random() * 0.43, 0.086)
   }
-  // A fence bends with the horizon.
-  let last
-  for (let i = 0; i < 19; i++) {
-    const a = i * 0.174 - 0.09,
-      x = 3.32 * Math.cos(a),
-      z = -3.32 * Math.sin(a)
-    const y = hill(x, z)
-    box(details, oak, x, y + 0.31, z, 0.097, 0.75, 0.103).rotation.z = -x * 0.07
-    if (last)
-      for (const height of [0.24, 0.51])
-        rod(details, oak, [x, y + height, z], [last.x, last.y + height, last.z], 0.039)
-    last = { x, y, z }
+  bake(tree)
+}
+
+export function dunes(parent) {
+  const desert = group(parent)
+  for (let i = 0; i < 3; i++) {
+    const ring = new T.PlaneGeometry(52, 2, 180, 1)
+    const pos = ring.attributes.position
+    for (let k = 0; k < pos.count; k++) {
+      const x = pos.getX(k)
+      const y =
+        pos.getY(k) > 0
+          ? -0.58 + i * 0.32 + 0.61 * Math.sin(0.51 * x + 4 * i) + 0.22 * Math.cos(0.94 * x + 3 * i)
+          : -10
+      pos.setXYZ(k, x, y, -6.3 - i * 2.97)
+    }
+    const ridge = new T.Mesh(
+      ring,
+      new T.MeshBasicMaterial({ color: ['#a86648', '#c5835a', '#df9e78'][i], side: T.DoubleSide }),
+    )
+    desert.add(ridge)
   }
-  bake(details)
-  return time
+  return desert
 }

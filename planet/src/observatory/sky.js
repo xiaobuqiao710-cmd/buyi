@@ -1,104 +1,124 @@
 import * as T from 'three'
 import { random, tau } from './atelier.js'
 
-// Paint a long, seamless sky once. Camera heading reveals different parts of it.
+// A transparent, seamless sheet of ink stars. The light underneath it follows the journey.
+function starPaper() {
+  const c = document.createElement('canvas')
+  const w = (c.width = 3072),
+    h = (c.height = 1536)
+  const ctx = c.getContext('2d')
+  const mark = (x, y, r) => {
+    ctx.beginPath()
+    for (let i = 0; i < 10; i++) {
+      const a = (tau * i) / 10 - 1.7
+      const len = r * (i % 2 ? 0.37 : 1) * (0.78 + 0.45 * random())
+      ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len)
+    }
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+  }
+  ctx.lineWidth = 1.2
+  ctx.strokeStyle = '#d39046'
+  for (let i = 0; i < 6100; i++) {
+    const x = random() * w,
+      y = random() * h
+    const r = 0.32 + random() ** 6 * 1.46
+    ctx.fillStyle = i % 3 ? '#ffebbf' : '#e0ebff'
+    ctx.globalAlpha = 0.24 + random() * 0.7
+    if (i % 37 === 0) {
+      const s = 4 + random() ** 2 * 10
+      ctx.shadowColor = '#ffd38b'
+      ctx.shadowBlur = s * 1.7
+      ctx.globalAlpha = 0.94
+      mark(x, y, s)
+      ctx.shadowBlur = 0
+    } else {
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, tau)
+      ctx.fill()
+    }
+  }
+  const tex = new T.CanvasTexture(c)
+  tex.wrapS = T.RepeatWrapping
+  return tex
+}
+
 export function heavens(scene) {
-  const canvas = document.createElement('canvas')
-  const w = (canvas.width = 4096),
-    h = (canvas.height = 1536)
-  const pen = canvas.getContext('2d')
-  const base = pen.createLinearGradient(0, 0, 0, h)
-  ;['#040a19', '#0b1b34', '#224261', '#875966', '#f3ae74'].forEach((c, i) => base.addColorStop(i / 4, c))
-  pen.fillStyle = base
-  pen.fillRect(0, 0, w, h)
-  function mist(x, y, r, color, strength, stretch = 1) {
-    pen.save()
-    pen.translate(x, y)
-    pen.scale(1, stretch)
-    const grad = pen.createRadialGradient(0, 0, 0, 0, 0, r)
-    grad.addColorStop(0, color)
-    grad.addColorStop(1, 'transparent')
-    pen.globalAlpha = strength
-    pen.fillStyle = grad
-    pen.fillRect(-r, -r, 2 * r, 2 * r)
-    pen.restore()
+  const uniforms = {
+    stars: { value: starPaper() },
+    aspect: { value: 1 },
+    heading: { value: 0 },
+    time: { value: 0 },
+    light: { value: 1 },
+    sun: { value: new T.Vector2() },
+    warmth: { value: 1 },
+    travel: { value: 0 },
   }
-  pen.globalCompositeOperation = 'lighter'
-  const belt = (x) => 660 + 330 * Math.cos((x / w) * tau * 2 + 0.23)
-  for (let i = 0; i < 2500; i++) {
-    const x = random() * w
-    const y = belt(x) + (random() + random() - 1) * 310
-    const r = 8 + random() ** 3 * 165
-    mist(x, y, r, '#6489b4', 0.052, 0.54)
-    if (x < r || x > w - r) mist(x + (x < r ? w : -w), y, r, '#6489b4', 0.052, 0.54)
-  }
-  for (let i = 0; i < 12300; i++) {
-    const x = random() * w
-    const y = i < 6000 ? random() * h : belt(x) + (random() + random() - 1) * 400
-    const r = 0.25 + random() ** 6 * 1.4
-    pen.globalAlpha = 0.2 + random() * 0.7
-    pen.fillStyle = i % 3 ? '#ffedd0' : '#adceff'
-    pen.beginPath()
-    pen.arc(x, y, r, 0, tau)
-    pen.fill()
-    if (i % 75 === 0) {
-      mist(x, y, 20, '#ffd996', 0.4)
-      pen.fillStyle = '#fff1c5'
-      pen.beginPath()
-      for (let k = 0; k < 8; k++) {
-        const size = k % 2 ? 1.4 : 4 + random() * 5
-        pen.lineTo(x + Math.cos((k * tau) / 8) * size, y + Math.sin((k * tau) / 8) * size)
-      }
-      pen.fill()
-    }
-  }
-  // A fine pen line between the brightest stars of each constellation.
-  for (const path of [
-    [
-      [1240, 408],
-      [1324, 383],
-      [1390, 415],
-      [1452, 352],
-      [1495, 376],
-    ],
-    [
-      [1880, 293],
-      [1914, 251],
-      [1960, 242],
-      [1991, 191],
-      [2070, 214],
-      [2046, 274],
-      [1960, 242],
-    ],
-    [
-      [2510, 541],
-      [2602, 480],
-      [2657, 536],
-      [2712, 504],
-      [2740, 568],
-    ],
-  ]) {
-    pen.strokeStyle = '#ffdf9c'
-    pen.lineWidth = 1
-    pen.globalAlpha = 0.23
-    pen.beginPath()
-    for (const [x, y] of path) pen.lineTo(x, y)
-    pen.stroke()
-    for (const [x, y] of path) {
-      mist(x, y, 15, '#ffcc80', 0.45)
-      pen.globalAlpha = 0.84
-      pen.beginPath()
-      pen.arc(x, y, 2.25, 0, tau)
-      pen.fill()
-    }
-  }
-  const sky = new T.CanvasTexture(canvas)
-  sky.wrapS = T.RepeatWrapping
-  sky.colorSpace = T.SRGBColorSpace
-  scene.background = sky
-  return (angle, aspect, compact) => {
-    sky.repeat.y = compact ? 0.85 : 0.76
-    sky.repeat.x = Math.min(0.86, (sky.repeat.y * aspect * h) / w)
-    sky.offset.set(0.46 - sky.repeat.x / 2 - angle / tau, compact ? 0.03 : 0.095)
+  const paint = new T.ShaderMaterial({
+    depthWrite: false,
+    depthTest: false,
+    uniforms,
+    vertexShader: `
+   varying vec2 coord;
+   void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}
+  `,
+    fragmentShader: `
+   varying vec2 coord;
+   uniform sampler2D stars;
+   uniform vec2 sun;
+   uniform float aspect,heading,time,light,warmth,travel;
+   float hash(vec2 p) {
+     vec3 v=fract(p.xyx*vec3(.1031,.103,.0973));
+     v+=dot(v,v.yzx+33.33);
+     return fract((v.x+v.y)*v.z);
+   }
+   float noise(vec2 p) {
+     vec2 i=floor(p), f=fract(p);
+     f=f*f*(3.-2.*f);
+     return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+   }
+   float wash(vec2 p) {
+     return .5*noise(p)+.27*noise(p*2.1)+.15*noise(4.6*p)+.08*noise(9.5*p);
+   }
+   void main(){
+     vec2 p=vec2((coord.x-.5)*aspect,coord.y);
+     vec2 sheet=p+vec2(.23*sin(heading),0.);
+     vec2 delta=p-vec2((sun.x-.5)*aspect,sun.y);
+     float d=length(delta);
+     float grain=hash(gl_FragCoord.xy)-.5;
+     float cloud=wash(sheet*vec2(3.,9.)+vec2(.003*time,0.))-.5;
+     float haze=exp(-4.4*abs(p.y-.42-.19*sheet.x+.25*cloud));
+     float paper=wash(sheet*39.);
+     float low=clamp(1.-abs(p.y-.44)*1.86+cloud*.27,0.,1.);
+     vec3 night=mix(vec3(.025,.06,.142),vec3(.10,.225,.377),low);
+     night+=vec3(.07,.125,.16)*haze*(1.+cloud*2.);
+     vec3 warm=mix(vec3(.13,.22,.36),vec3(.83,.43,.29),warmth);
+     float az=exp(-3.2*d)*(.85+cloud*.46);
+     vec3 sky=night+light*warm*(az+low*low*.31);
+     sky+=vec3(.96,.46,.15)*exp(-10.*d)*light;
+     float radius=min(.061,aspect*.087)+.0015*cloud;
+     float edge=1.-smoothstep(radius-.001,radius+.001,d+.0013*(paper-.5));
+     sky=mix(sky,vec3(1.,.95,.74)+grain*.03,edge*light);
+     vec2 st=vec2(.54+p.x*.51+heading/6.2831853,coord.y*.87+.06);
+     vec4 starsInk=texture2D(stars,st);
+     float flicker=.87+.13*sin(time*1.75+floor(st.x*80.)+floor(st.y*60.));
+     sky+=starsInk.rgb*starsInk.a*(1.-light*exp(-4.*d))*flicker;
+     sky+=grain*.032+(paper-.5)*.052;
+     gl_FragColor=vec4(sky*(1.-.35*travel),1.);
+   }`,
+  })
+  const sky = new T.Mesh(new T.PlaneGeometry(2, 2), paint)
+  sky.frustumCulled = false
+  sky.renderOrder = -999
+  scene.add(sky)
+  return (aspect, angle, time, day, x, y, warmth, travel) => {
+    uniforms.aspect.value = aspect
+    uniforms.heading.value = angle
+    uniforms.time.value = time
+    uniforms.sun.value.set(x, y)
+    uniforms.light.value = day
+    uniforms.warmth.value = warmth
+    uniforms.travel.value = travel
   }
 }

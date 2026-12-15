@@ -154,7 +154,7 @@ nav a[aria-current]::after {
   left: 45%;
   font-size: 10px;
 }
-.night,
+.sound,
 .motion,
 .prev,
 .next,
@@ -169,7 +169,7 @@ nav a[aria-current]::after {
   box-shadow: var(--inset);
   backdrop-filter: blur(14px);
 }
-.night {
+.sound {
   font: 24px/1 Georgia;
   color: var(--accent);
 }
@@ -204,7 +204,7 @@ nav a[aria-current]::after {
   height: 0;
   margin-left: 3px;
 }
-.night:hover,
+.sound:hover,
 .motion:hover,
 .begin:hover,
 .compass button:hover,
@@ -214,7 +214,7 @@ nav a[aria-current]::after {
 .hero {
   position: fixed;
   left: calc(var(--edge) * 1.35);
-  top: 49%;
+  top: 53%;
   transform: translateY(-50%);
   transition:
     opacity 0.45s,
@@ -251,8 +251,8 @@ p {
   margin: 0;
 }
 h1 {
-  font: 500 clamp(68px, 7.1vw, 136px) / 1.2 var(--serif);
-  letter-spacing: 0.12em;
+  font: 500 clamp(44px, 4.2vw, 84px) / 1.2 var(--serif);
+  letter-spacing: 0.055em;
   margin: 26px 0 19px -0.04em;
   text-shadow: 0 4px 30px #06102145;
 }
@@ -303,35 +303,6 @@ footer {
 }
 .route {
   position: relative;
-}
-.route::before {
-  content: '';
-  position: absolute;
-  inset: 50% 16px auto;
-  border-top: 1px solid #f6dcb44a;
-  pointer-events: none;
-}
-.route a {
-  width: 32px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  position: relative;
-}
-.route i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #d2bc9a;
-}
-.route [aria-current] i {
-  width: 17px;
-  height: 17px;
-  background: var(--accent);
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-}
-.route a:hover i {
-  transform: scale(1.4);
 }
 .prev,
 .next,
@@ -580,7 +551,7 @@ time {
   .metrics {
     grid-template-columns: 1fr 1fr;
   }
-  .night,
+  .sound,
   .motion {
     width: 38px;
     height: 38px;
@@ -679,5 +650,277 @@ time {
   }
   .reading article {
     max-height: 58dvh;
+  }
+}
+.route {
+  gap: 22px;
+}
+.route a {
+  position: relative;
+  padding: 10px 1px;
+  font: 16px var(--serif);
+  letter-spacing: 0.11em;
+}
+.route a[aria-current]::after {
+  content: '✦';
+  position: absolute;
+  left: 42%;
+  bottom: -12px;
+  color: var(--accent);
+  font: 12px Georgia;
+}
+.compass {
+  gap: 24px;
+}
+.sound {
+  font: 20px Georgia;
+}
+.sound[aria-pressed='false'] {
+  color: #fff9;
+}
+.sound[aria-pressed='false']::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 1px;
+  background: currentColor;
+  transform: rotate(-50deg);
+}
+.story {
+  max-width: min(29vw, 23em);
+  min-height: 3.8em;
+  font: 18px/1.9 var(--serif);
+  letter-spacing: 0.065em;
+  text-wrap: balance;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: center;
+  margin-top: 26px;
+  pointer-events: auto;
+}
+.begin {
+  margin: 0;
+  min-height: 46px;
+  font-size: 15px;
+  padding: 10px 20px;
+  gap: 17px;
+}
+.begin::before {
+  content: '✧';
+  color: var(--accent);
+  font-size: 18px;
+}
+.rose,
+.reset {
+  font-size: 14px;
+  padding: 10px 1px;
+  border-bottom: 1px solid #fff5;
+}
+.eyebrow span {
+  font: 15px var(--serif);
+  letter-spacing: 0.21em;
+}
+.object-name {
+  z-index: 1;
+}
+.reading .compass,
+.reading .hint {
+  visibility: hidden;
+}
+.reading-only .choices {
+  display: none;
+}
+.hero {
+  text-shadow: 0 2px 15px #0a112988;
+}
+@media (max-width: 1120px) {
+  .hint {
+    display: none;
+  }
+  .story {
+    font-size: 16px;
+  }
+  .choices {
+    gap: 10px;
+    max-width: 35vw;
+  }
+}
+@media (max-width: 799px), (max-aspect-ratio: 1.08/1) {
+  .hero {
+    top: max(9.5dvh, 65px);
+    left: 0;
+    transform: none;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: clamp(27px, 4.75vh, 52px);
+    margin: 6px 0;
+  }
+  .hero .eyebrow {
+    display: flex;
+  }
+  .eyebrow span {
+    font-size: 12px;
+  }
+  .story {
+    font-size: 15px;
+    max-width: 90vw;
+    min-height: 0;
+    margin: auto;
+    line-height: 1.6;
+    letter-spacing: 0;
+  }
+  .choices {
+    justify-content: center;
+    margin: 10px auto 0;
+    max-width: 100%;
+    gap: 13px;
+  }
+  .begin {
+    font-size: 14px;
+    padding: 6px 14px;
+    min-height: 40px;
+    gap: 8px;
+  }
+  .compass {
+    display: flex;
+    gap: 15px;
+  }
+  footer {
+    bottom: calc(73px + env(safe-area-inset-bottom));
+    justify-content: center;
+  }
+  .route {
+    gap: 18px;
+  }
+  .route a {
+    font-size: 14px;
+  }
+  .route a[aria-current]::after {
+    bottom: -8px;
+  }
+  .prev,
+  .next {
+    height: 34px;
+    width: 34px;
+  }
+  .shade {
+    background: linear-gradient(#03081785, #08122438 25%, transparent 43%, transparent 69%, #030a1abd 87%);
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .hero {
+    width: 40%;
+    left: 4vw;
+    top: 48%;
+    transform: translateY(-50%);
+    text-align: left;
+  }
+  .hero h1 {
+    font-size: 30px;
+  }
+  .hero .eyebrow {
+    display: none;
+  }
+  .story {
+    font-size: 14px;
+    max-width: 100%;
+    line-height: 1.6;
+    min-height: 0;
+  }
+  .choices {
+    justify-content: flex-start;
+    max-width: 100%;
+    gap: 9px;
+    margin-top: 10px;
+  }
+  .begin {
+    padding: 5px 11px;
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .begin::before {
+    display: none;
+  }
+  .reset,
+  .rose {
+    font-size: 13px;
+    padding: 6px 0;
+  }
+  footer {
+    bottom: 10px;
+    justify-content: flex-start;
+  }
+  .links {
+    display: none;
+  }
+}
+@media (max-height: 690px) and (orientation: portrait) {
+  .hero .eyebrow {
+    display: none;
+  }
+  .hero {
+    top: 60px;
+  }
+  .story {
+    font-size: 13px;
+  }
+  .hero h1 {
+    font-size: 26px;
+  }
+}
+.immersive {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #ffdfb559;
+  border-radius: 50%;
+  background: var(--glass);
+  box-shadow: var(--inset);
+  backdrop-filter: blur(14px);
+  font: 21px/1 system-ui;
+}
+.immersive:hover {
+  background-color: var(--hover-bg);
+}
+.reading .immersive,
+.immersed .hero,
+.immersed nav,
+.immersed .brand,
+.immersed .shade,
+.immersed .motion,
+.immersed .sound,
+.immersed footer,
+.immersed .object-name {
+  visibility: hidden;
+  pointer-events: none;
+}
+.immersed .immersive {
+  position: fixed;
+  right: var(--edge);
+  top: max(3.9vh, env(safe-area-inset-top));
+  opacity: 0.6;
+}
+.immersed .immersive:hover {
+  opacity: 1;
+}
+@media (max-width: 799px), (max-aspect-ratio: 1.08/1) {
+  .immersive {
+    height: 38px;
+    width: 38px;
+  }
+  .controls {
+    gap: 6px;
+  }
+}
+@media (max-width: 660px) and (orientation: landscape) {
+  .controls {
+    gap: 4px;
+  }
+  .controls button {
+    width: 32px;
+    height: 32px;
   }
 }

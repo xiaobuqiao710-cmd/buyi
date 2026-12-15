@@ -1,23 +1,18 @@
-# 宋建豪 · 个人主页
+# 宋建豪 · 从 B-612 出发
 
-## 星夜观测手记
+这是一个可以同时浏览个人资料和游历四处场景的 Three.js 网站。故事取材于圣埃克苏佩里的[《小王子》法文原著](https://www.gutenberg.net.au/ebooks03/0300771h.html)。场景由代码建模，交互文案为中文改写。
 
-这一版以花坡上的观星台为起点。拖动可环顾场景，滚动或按左右键切换章节，Esc 返回序章。手机上也可以在场景里上下滑动。阅读区单独滚动。
+| 原著章节 | 旅程 | 可以做的事 |
+| --- | --- | --- |
+| VI、VIII–IX | B-612 | 挪动椅子重看日落，揭开玫瑰的玻璃罩 |
+| XIV | 点灯人的星球 | 在一分钟的昼夜中点灯和熄灯 |
+| XXI | 苹果树与麦田 | 坐下来等待，观察脚印靠近 |
+| XXV | 沙漠水井 | 转动滑轮提起水桶，看到日光落进水里 |
 
-| 场景物件 | 打开内容 |
-| --- | --- |
-| 观星台 | AI 项目 `#work` |
-| 望远镜 | 法律实践 `#experience` |
-| 书堆与提灯 | 教育与荣誉 `#education` |
-| 热气球 | 联系方式 `#contact` |
-| 玻璃罩玫瑰 | 切换黄昏和深夜 |
+拖动环顾，滚轮、左右方向键和手机上下滑动均可切换场景。右上角可切换沉浸模式、动作音效和暂停。Esc 返回阅读前的场景或退出沉浸模式。
 
-场景、镜头和页面在 `planet/src/observatory/`，履历数据在 `planet/src/content.js`。导航独立于 WebGL，浏览器无法绘图时仍可阅读。暂停按钮和系统的减少动态效果设置都可以停止连续渲染。
+履历保留 `#work`、`#experience`、`#education`、`#contact` 四个入口。履历数据在 `planet/src/content.js`，交互和场景在 `planet/src/observatory/`。
 
-在 `planet/` 目录执行 `npm ci`、`npm run build`、`npm run preview` 可在本机预览。GitHub Pages 工作流从 `main` 构建 `planet/dist`。
-
-六主题版保存在提交 `bff4fcf`，可用 `git switch -c review/six-worlds bff4fcf` 单独查看。原纸本档案版位于仓库根目录的 `src/`。
-
-## 许可
+在 `planet/` 下依次运行 `npm ci`、`npm run build`、`npm run preview` 预览生产构建。GitHub Pages 的自动部署分支是 `main`。观星台版保留在 `redesign/starlit-observatory` 的 `b314418`，可运行 `git switch redesign/starlit-observatory` 查看。
 
 MIT，见 [LICENSE](./LICENSE)。

@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>宋建豪 · 星夜观测手记</title>
+    <title>宋建豪 · 从 B-612 出发</title>
     <meta
       name="description"
-      content="宋建豪的个人主页：法律专业能力 × AI Agent 工程实践。在星夜观测台浏览我的项目、法律实践与学习经历。"
+      content="宋建豪的个人主页：法律专业能力 × AI Agent 工程实践。跟随《小王子》原著意象，旅行至花与日落、点灯人的星球、麦田和沙漠。"
     />
     <meta name="theme-color" content="#0b1723" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="profile" />
-    <meta property="og:title" content="宋建豪 · 星夜观测手记" />
+    <meta property="og:title" content="宋建豪 · 从 B-612 出发" />
     <meta property="og:description" content="法律专业能力 × AI Agent 工程实践。项目、实习与教育经历。" />
     <meta property="og:url" content="https://xiaobuqiao710-cmd.github.io/buyi/" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -35,26 +35,32 @@
     <header>
       <a href="#home" class="brand" aria-label="返回首页">
         <span class="seal" aria-hidden="true">✧</span>
-        <span>宋建豪<small>SONG JIANHAO</small></span>
+        <span>宋建豪<small>法律 × AI</small></span>
       </a>
-      <nav aria-label="章节导航"></nav>
+      <nav aria-label="个人资料"></nav>
       <div class="controls">
-        <button class="night" title="切换到深夜" aria-label="切换到深夜" aria-pressed="false" hidden>
-          ☾
+        <button
+          class="immersive"
+          aria-pressed="false"
+          title="隐藏文字，环顾四周"
+          aria-label="隐藏文字，环顾四周"
+        >
+          ⛶
         </button>
+        <button class="sound" title="开启声音" aria-label="开启声音" aria-pressed="false">♫</button>
         <button class="motion" title="暂停动态效果" aria-label="暂停动态效果"></button>
       </div>
     </header>
     <main>
-      <section class="hero">
-        <div class="eyebrow"><i></i> LAW &amp; ARTIFICIAL INTELLIGENCE</div>
-        <h1>宋建豪</h1>
-        <p class="degree">北京大学 2027 届法律硕士（金融法方向）</p>
-        <p class="intro">
-          我在律所做过证券检索和 IPO 尽调。<br />现在，我把核对法条、审查引注的过程<br class="narrow" />写进
-          AI 工作流。
-        </p>
-        <a class="begin" href="#work"><span>开始漫游</span><b aria-hidden="true">✦</b></a>
+      <section class="hero" aria-label="星际旅程">
+        <div class="eyebrow"><i></i><span></span></div>
+        <h1></h1>
+        <p class="story" aria-live="polite"></p>
+        <div class="choices">
+          <button class="begin"></button>
+          <button class="rose"></button>
+          <button class="reset" hidden>回到远景</button>
+        </div>
       </section>
       <article hidden tabindex="-1" aria-label="个人资料"></article>
     </main>
@@ -64,7 +70,7 @@
         <div class="route"></div>
         <button class="next" aria-label="下一章">›</button>
       </div>
-      <div class="hint">拖动环顾 <i></i> 滚动翻页</div>
+      <div class="hint">拖动环顾 <i></i> 滚动去下一站</div>
       <div class="links">
         <a id="resume" target="_blank" rel="noreferrer">下载简历</a
         ><a href="https://github.com/xiaobuqiao710-cmd" target="_blank" rel="noreferrer">GitHub ↗</a>

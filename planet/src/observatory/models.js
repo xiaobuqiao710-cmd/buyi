@@ -6,271 +6,21 @@ import {
   ball,
   hoop,
   rod,
-  face,
+  chip,
   bake,
   glow,
   tau,
-  gold,
+  brass,
   iron,
   oak,
-  plaster,
-  brass,
-  slate,
-  fire,
+  random,
 } from './atelier.js'
-
-function port(g, x, y, z, r) {
-  const frame = group(g, x, y, z)
-  drum(frame, iron, 0, 0, 0, r, 0.11).rotation.x = Math.PI / 2
-  drum(frame, fire, 0, 0, 0.063, r * 0.84, 0.024, r * 0.84, 32, true).rotation.x = Math.PI / 2
-  hoop(frame, brass, 0, 0, 0.08, r * 0.9, r * 0.084)
-  for (const a of [0, Math.PI / 2]) box(frame, oak, 0, 0, 0.09, r * 0.092, r * 1.67, 0.028).rotation.z = a
-  for (let i = 0; i < 8; i++)
-    ball(frame, gold, Math.cos((i * tau) / 8) * r * 0.92, Math.sin((i * tau) / 8) * r * 0.92, 0.105, 0.014)
-}
-
-function balcony(g, y, r, count) {
-  drum(g, oak, 0, y, 0, r, 0.13)
-  drum(g, brass, 0, y + 0.055, 0, r + 0.018, 0.035)
-  for (let i = 0; i < count; i++) {
-    const a = (i * tau) / count
-    const post = group(g)
-    post.rotation.y = a
-    drum(post, iron, 0, y + 0.21, r - 0.025, 0.016, 0.34, 0.016, 6)
-    ball(post, gold, 0, y + 0.39, r - 0.025, 0.027)
-    if (i % 2 === 0) rod(post, oak, [0, y - 0.33, 0.67 * r], [0, y - 0.05, r * 0.96], 0.036)
-  }
-  for (const dy of [0.18, 0.37])
-    hoop(g, dy > 0.2 ? brass : iron, 0, y + dy, 0, r - 0.025, 0.019).rotation.x = Math.PI / 2
-}
-
-export function telescope(parent, x, y, z, scale) {
-  const g = group(parent, x, y, z)
-  g.scale.setScalar(scale)
-  for (let i = 0; i < 3; i++) {
-    const arm = group(g)
-    arm.rotation.y = (i * tau) / 3
-    rod(arm, oak, [0, 0, 0.52], [0, 1.13, 0], 0.048)
-    rod(arm, brass, [0, 0.5, 0.3], [0, 0.5, 0], 0.024)
-    drum(arm, iron, 0, 0.035, 0.52, 0.066, 0.09)
-  }
-  ball(g, brass, 0, 1.08, 0, 0.138)
-  const scope = group(g, 0, 1.21, 0)
-  scope.rotation.z = -1.12
-  drum(scope, slate, 0, 0, 0, 0.135, 1.45, 0.196)
-  drum(scope, brass, 0, 0.57, 0, 0.208, 0.38, 0.22)
-  drum(scope, iron, 0, 0.77, 0, 0.183, 0.02)
-  drum(scope, '#a6d5db', 0, 0.785, 0, 0.14, 0.008)
-  drum(scope, brass, 0, -0.84, 0, 0.065, 0.24, 0.092)
-  drum(scope, iron, 0, -0.96, 0, 0.09, 0.052)
-  for (const d of [-0.68, -0.52, 0, 0.38, 0.72]) drum(scope, gold, 0, d, 0, 0.183 + d * 0.06, 0.036)
-  rod(scope, oak, [0, 0.17, 0], [0, 0.17, 0.23], 0.03)
-  drum(scope, brass, 0, 0.1, 0.245, 0.043, 0.42)
-  return g
-}
-
-export function observatory(parent) {
-  const home = group(parent, 0.34, 0.24, -0.32)
-  home.rotation.y = -0.32
-  const g = group(home)
-  drum(g, '#714530', 0, 0.18, 0, 1.1, 0.54, 1)
-  drum(g, plaster, 0, 1.13, 0, 0.985, 1.85, 0.77, 48)
-  for (const [y, r] of [
-    [0.44, 0.988],
-    [0.54, 0.964],
-    [1.81, 0.845],
-    [1.93, 0.866],
-  ])
-    drum(g, oak, 0, y, 0, r, 0.042)
-  for (let i = 0; i < 12; i++) {
-    const bay = group(g)
-    bay.rotation.y = (i * tau) / 12
-    if (i % 2) {
-      rod(bay, oak, [0, 0.4, 0.954], [0, 1.92, 0.795], 0.044)
-      box(bay, brass, 0, 1.68, 0.84, 0.107, 0.11, 0.094)
-    } else if (i) {
-      port(bay, 0, 1.15, 0.899, 0.24)
-    }
-  }
-  // Arched door with individually fitted cedar boards.
-  for (let i = -4; i <= 4; i++) {
-    const x = i * 0.078
-    const height = 0.9 + Math.sqrt(0.36 ** 2 - x * x)
-    box(g, i % 2 ? '#833c22' : '#974b28', x, 0.24 + height / 2, 0.981, 0.075, height, 0.092)
-  }
-  const arch = new T.Mesh(
-    new T.TorusGeometry(0.37, 0.055, 8, 36, Math.PI),
-    new T.MeshStandardMaterial({ color: oak }),
-  )
-  arch.position.set(0, 1.14, 1.023)
-  g.add(arch)
-  for (const x of [-0.37, 0.37]) box(g, oak, x, 0.69, 1.02, 0.105, 0.92, 0.112)
-  port(g, 0, 1.12, 1.038, 0.185)
-  ball(g, gold, 0.223, 0.714, 1.059, 0.048)
-  for (let i = 0; i < 4; i++)
-    box(g, '#b78f65', 0, 0.28 - i * 0.067, 1.1 + i * 0.17, 1.02 + i * 0.088, 0.12, 0.24)
-  balcony(g, 1.96, 1.19, 24)
-  drum(g, iron, 0, 2.44, 0, 0.79, 0.89)
-  for (let i = 0; i < 14; i++) {
-    const bay = group(g)
-    bay.rotation.y = (i * tau) / 14
-    box(bay, i % 3 ? '#ffb554' : '#ffe397', 0, 2.5, 0.79, 0.309, 0.644, 0.032, true)
-    box(bay, oak, 0, 2.51, 0.82, 0.022, 0.65, 0.038)
-    box(bay, oak, 0, 2.55, 0.82, 0.32, 0.024, 0.038)
-    box(bay, brass, 0.174, 2.49, 0.78, 0.043, 0.75, 0.055)
-  }
-  for (const y of [2.15, 2.82, 2.92]) drum(g, brass, 0, y, 0, 0.868, 0.046)
-  drum(g, slate, 0, 2.96, 0, 1.06, 0.125, 0.92)
-  // Patinated copper dome, with brass seams following the curvature.
-  const dome = ball(g, slate, 0, 2.95, 0, 0.921, 0.804, 0.921)
-  dome.geometry = new T.SphereGeometry(1, 48, 16, 0, tau, 0, Math.PI / 2)
-  for (let i = 0; i < 12; i++) {
-    const rib = group(g)
-    rib.rotation.y = (i * tau) / 12
-    const curve = new T.Mesh(
-      new T.TorusGeometry(0.932, 0.016, 5, 18, Math.PI / 2),
-      new T.MeshStandardMaterial({ color: brass }),
-    )
-    curve.position.y = 2.95
-    curve.scale.y = 0.87
-    rib.add(curve)
-  }
-  for (let i = 0; i < 12; i++) {
-    const motif = group(g)
-    motif.rotation.y = ((i + 0.5) * tau) / 12
-    const star = group(motif, 0, 3.335, 0.818)
-    star.rotation.x = -0.55
-    for (let k = 0; k < 4; k++) {
-      const ray = group(star)
-      ray.rotation.z = (k * tau) / 4
-      face(
-        ray,
-        gold,
-        [
-          [-0.032, 0, 0],
-          [0.032, 0, 0],
-          [0, k % 2 ? 0.081 : 0.126, 0],
-        ],
-        true,
-      )
-    }
-  }
-  drum(g, brass, 0, 3.755, 0, 0.179, 0.12, 0.098)
-  drum(g, iron, 0, 3.995, 0, 0.022, 0.55)
-  ball(g, gold, 0, 4.28, 0, 0.058)
-  face(g, '#bd4431', [
-    [0, 4.21, 0],
-    [0.56, 4.12, 0.035],
-    [0, 3.963, 0],
-  ])
-  // A smaller timber reading room with a curved shingled roof.
-  const annex = group(g, -1.02, 0.01, 0.04)
-  annex.rotation.y = -0.48
-  drum(annex, '#e9b777', 0, 0.65, 0, 0.64, 1.42, 0.587, 12)
-  for (let i = 0; i < 7; i++) {
-    const r = 0.806 * Math.pow(1 - i / 7, 1.33)
-    drum(annex, i % 2 ? '#96452c' : '#b55631', 0, 1.41 + i * 0.122, 0, r, 0.162, r * 0.77, 18)
-  }
-  ball(annex, brass, 0, 2.26, 0, 0.075)
-  port(annex, 0, 0.836, 0.578, 0.271)
-  for (let i = 0; i < 6; i++) {
-    const beam = group(annex)
-    beam.rotation.y = ((i + 0.5) * tau) / 6
-    box(beam, oak, 0, 0.7, 0.591, 0.075, 1.3, 0.081)
-  }
-  bake(g)
-  glow(home, 0, 2.52, 0.92, 2.35, 0.52)
-  glow(home, 0.06, 1.14, 1.25, 0.94, 0.43)
-  glow(home, -1.28, 0.89, 0.66, 1.18, 0.57)
-  const light = new T.PointLight('#ff9b40', 3.8, 3.3)
-  light.position.set(-0.4, 1.1, 1.51)
-  home.add(light)
-  return home
-}
-
-export function balloon(parent) {
-  const air = group(parent, -3.49, 2.63, -0.72)
-  const g = group(air)
-  const profile = [
-    [-0.91, 0.145],
-    [-0.72, 0.24],
-    [-0.45, 0.505],
-    [-0.16, 0.697],
-    [0.12, 0.76],
-    [0.38, 0.707],
-    [0.6, 0.55],
-    [0.755, 0.3],
-    [0.79, 0.05],
-  ]
-  for (let i = 0; i < 12; i++) {
-    function point(k, s) {
-      const [y, r] = profile[k],
-        a = ((i + s) * tau) / 12
-      const radius = r * (1 + 0.048 * Math.sin(s * Math.PI))
-      return [Math.sin(a) * radius, y, Math.cos(a) * radius]
-    }
-    const patches = []
-    for (let j = 0; j < profile.length - 1; j++) {
-      rod(g, '#885633', point(j, 0), point(j + 1, 0), 0.007)
-      for (let k = 0; k < 4; k++) {
-        const a = point(j, k / 4),
-          b = point(j, (k + 1) / 4)
-        const c = point(j + 1, k / 4),
-          d = point(j + 1, (k + 1) / 4)
-        patches.push(a, b, c, c, b, d)
-      }
-    }
-    face(g, i % 2 ? '#d65334' : '#ffe2ac', patches)
-    if (i % 3 === 0)
-      rod(
-        g,
-        oak,
-        point(1, 0),
-        [Math.sin((i * tau) / 12) * 0.145, -1.27, Math.cos((i * tau) / 12) * 0.145],
-        0.01,
-      )
-  }
-  drum(g, brass, 0, -0.9, 0, 0.17, 0.08)
-  drum(g, oak, 0, -1.36, 0, 0.14, 0.24, 0.19, 10)
-  for (const y of [-1.45, -1.31, -1.24]) drum(g, brass, 0, y, 0, y < -1.4 ? 0.161 : 0.197, 0.028)
-  ball(g, fire, 0, -1.05, 0, 0.047, 0.108, 0.047, true)
-  bake(g)
-  glow(air, 0, -1.04, 0, 0.97, 0.77)
-  return air
-}
-
-export function library(parent) {
-  const stack = group(parent, -1.87, 0.14, 1.14)
-  stack.rotation.y = 0.51
-  for (let i = 0; i < 3; i++) {
-    const book = group(stack, 0, 0.12 + i * 0.207, 0)
-    book.rotation.y = [0.12, -0.23, 0.08][i]
-    const leather = ['#863723', '#154957', '#952d20'][i]
-    box(book, plaster, 0, 0, 0, 1.04, 0.17, 0.7)
-    for (const y of [-0.09, 0.09]) box(book, leather, 0, y, 0, 1.1, 0.043, 0.74)
-    box(book, leather, 0, 0, 0.361, 1.1, 0.21, 0.074)
-    for (const x of [-0.45, -0.365, 0.365, 0.45]) box(book, brass, x, 0, 0.405, 0.026, 0.204, 0.015)
-    box(book, brass, 0, 0, 0.402, 0.4, 0.096, 0.019)
-  }
-  const jar = group(stack, 0, 0.66, 0)
-  drum(jar, brass, 0, 0.059, 0, 0.273, 0.106, 0.259)
-  drum(jar, '#ffca68', 0, 0.34, 0, 0.192, 0.463, 0.162, 8, true)
-  for (let i = 0; i < 6; i++) {
-    const bar = group(jar)
-    bar.rotation.y = (i * tau) / 6
-    rod(bar, iron, [0, 0.08, 0.201], [0, 0.59, 0.18], 0.018)
-  }
-  drum(jar, iron, 0, 0.644, 0, 0.254, 0.167, 0.121)
-  hoop(jar, brass, 0, 0.81, 0, 0.1, 0.021)
-  bake(stack)
-  glow(stack, 0, 1, 0.205, 1.5, 0.85)
-  return stack
-}
+import { hill } from './garden.js'
 
 // The bell jar uses a view-dependent reflection so its silhouette stays clear
 // without an environment map or a second render of the scene.
 export function rose(parent) {
-  const garden = group(parent, 0.81, -0.24, 2.66)
+  const garden = group(parent, -0.12, -0.09, 0.24)
   const plant = group(garden)
   drum(plant, oak, 0, 0.05, 0, 0.35, 0.22, 0.32)
   drum(plant, brass, 0, 0.19, 0, 0.347, 0.077, 0.347)
@@ -329,8 +79,196 @@ export function rose(parent) {
       }`,
     }),
   )
-  garden.add(glass)
-  ball(garden, brass, 0, 1.282, 0, 0.047)
+  const lid = group(garden)
+  lid.add(glass)
+  ball(lid, brass, 0, 1.282, 0, 0.047)
   glow(garden, 0, 0.9, 0.13, 0.72, 0.24, '#ff3828')
-  return garden
+  return { garden, lid }
+}
+
+export function chair(parent) {
+  const seat = group(parent)
+  const wood = '#8b4424'
+  for (const x of [-0.29, 0.29]) {
+    for (const z of [-0.26, 0.26]) {
+      rod(seat, wood, [x * 1.1, -0.04, z * 1.1], [x, 0.56, z], 0.047)
+      rod(seat, brass, [x, 0.24, -0.27], [x, 0.24, 0.27], 0.021)
+    }
+    rod(seat, wood, [x, 0.47, -0.26], [x, 1.21, -0.39], 0.042)
+    ball(seat, brass, x, 1.22, -0.39, 0.057)
+  }
+  for (let i = 0; i < 5; i++) {
+    box(seat, i % 2 ? '#b56a32' : '#c77938', 0, 0.56, -0.265 + i * 0.13, 0.711, 0.066, 0.118)
+  }
+  for (const y of [0.89, 1.105])
+    box(seat, '#bd6c37', 0, y, -0.329 - (y - 0.89) * 0.19, 0.644, 0.145, 0.049).rotation.x = -0.17
+  box(seat, wood, 0, 0.28, 0.27, 0.621, 0.055, 0.049)
+  bake(seat)
+  return seat
+}
+
+export function volcano(parent, x, z, size, active) {
+  const cone = group(parent, x, hill(x, z) - 0.04, z)
+  cone.quaternion.setFromUnitVectors(
+    new T.Vector3(0, 1, 0),
+    new T.Vector3(x, cone.position.y + 2.4, z).normalize(),
+  )
+  cone.scale.setScalar(size)
+  const rock = group(cone)
+  drum(rock, '#8d5535', 0, 0.225, 0, 0.55, 0.64, 0.245, 13)
+  drum(rock, '#674333', 0, 0.555, 0, 0.24, 0.027, 0.22, 13)
+  drum(rock, active ? '#ff9f43' : '#412e2c', 0, 0.575, 0, 0.17, 0.012, 0.17, 14, active)
+  for (let j = 0; j < 13; j++) {
+    const a = (j * tau) / 13
+    chip(
+      rock,
+      '#b87d56',
+      0.242 * Math.sin(a),
+      0.567 + random() * 0.04,
+      0.242 * Math.cos(a),
+      0.083,
+      0.046,
+      0.068,
+    )
+  }
+  bake(rock)
+  if (!active) return
+  glow(cone, 0, 0.622, 0, 0.91, 0.81)
+  const puffs = []
+  for (let i = 0; i < 9; i++) {
+    const puff = ball(cone, '#fff2db', 0, 0, 0, 0.093)
+    puff.material = new T.MeshBasicMaterial({ color: '#fff3ce', transparent: true, depthWrite: false })
+    puffs.push(puff)
+  }
+  return (t) =>
+    puffs.forEach((p, i) => {
+      const a = (i / 9 + t * 0.22) % 1
+      p.position.set(
+        a * a * 0.54 + 0.074 * Math.sin(a * 9 + t * 0.46),
+        0.61 + a * 1.14,
+        0.06 * Math.sin(a * 7),
+      )
+      p.scale.setScalar(0.052 + 0.103 * a)
+      p.material.opacity = (1 - a) * 0.24
+    })
+}
+
+export function lantern(parent) {
+  const lamp = group(parent)
+  const frame = group(lamp)
+  for (const [y, r, h, top] of [
+    [0.06, 0.39, 0.19, 0.34],
+    [0.24, 0.26, 0.22, 0.2],
+    [0.62, 0.157, 0.68, 0.121],
+    [1.71, 0.083, 1.78, 0.064],
+    [2.68, 0.137, 0.22, 0.155],
+    [2.89, 0.19, 0.23, 0.43],
+    [3.069, 0.472, 0.131, 0.437],
+    [4.06, 0.65, 0.11, 0.55],
+    [4.26, 0.58, 0.34, 0.113],
+  ]) {
+    drum(frame, iron, 0, y, 0, r, h, top, 8)
+  }
+  for (const y of [0.23, 0.96, 1.07, 2.47, 2.74, 3.1, 4.01])
+    drum(frame, brass, 0, y, 0, y > 3 ? 0.5 : y < 0.4 ? 0.27 : 0.138, 0.038)
+  ball(frame, brass, 0, 4.53, 0, 0.101)
+  rod(frame, iron, [-0.68, 2.599, 0], [0.68, 2.599, 0], 0.036)
+  for (let i = 0; i < 6; i++) {
+    const a = (tau * i) / 6
+    rod(
+      frame,
+      iron,
+      [Math.sin(a) * 0.404, 3.097, 0.404 * Math.cos(a)],
+      [Math.sin(a) * 0.535, 4, 0.535 * Math.cos(a)],
+      0.029,
+    )
+  }
+  bake(frame)
+  const flame = drum(lamp, '#ffdf91', 0, 3.55, 0, 0.39, 0.875, 0.513, 6, true)
+  flame.material = flame.material.clone()
+  const aura = glow(lamp, 0, 3.58, 0.51, 4, 0.98)
+  const pool = new T.PointLight('#ffb45c', 5, 6)
+  pool.position.set(0, 3.42, 0.1)
+  lamp.add(pool)
+  return {
+    lamp,
+    set(value) {
+      flame.material.color.setRGB(0.034 + value * 2, 0.05 + value * 0.9, 0.082 + value * 0.24)
+      aura.material.opacity = value
+      pool.intensity = value * 11
+    },
+  }
+}
+
+export function well(parent) {
+  const frame = group(parent)
+  const stones = ['#ae754f', '#bf8758', '#9a6745', '#cc9163']
+  for (let j = 0; j < 5; j++)
+    for (let i = 0; i < 18; i++) {
+      const a = (tau * (i + (j % 2) * 0.5)) / 18
+      const stone = box(
+        frame,
+        stones[Math.floor(4 * random())],
+        0.97 * Math.sin(a),
+        j * 0.182,
+        0.97 * Math.cos(a),
+        0.352,
+        0.178,
+        0.283,
+      )
+      stone.rotation.y = a
+    }
+  drum(frame, '#132838', 0, 0.17, 0, 0.87, 0.063)
+  for (const x of [-0.96, 0.96]) {
+    box(frame, oak, x, 1.53, 0, 0.154, 2.49, 0.157)
+    rod(frame, oak, [x, 2.21, 0], [x * 0.5, 2.677, 0], 0.067)
+    box(frame, brass, x, 1.06, 0, 0.166, 0.09, 0.165)
+  }
+  box(frame, oak, 0, 2.717, 0, 2.39, 0.164, 0.193)
+  const wheel = group(parent, 0, 2.43, 0)
+  hoop(wheel, oak, 0, 0, 0, 0.246, 0.051)
+  for (let k = 0; k < 4; k++) box(wheel, brass, 0, 0, 0, 0.044, 0.496, 0.043).rotation.z = (k * tau) / 8
+  drum(wheel, iron, 0, 0, 0, 0.079, 0.21).rotation.x = Math.PI / 2
+  const pail = group(parent, -0.25, 0, 0)
+  drum(pail, '#a56a38', 0, 0, 0, 0.195, 0.427, 0.241, 12)
+  for (const y of [-0.16, 0.16]) drum(pail, iron, 0, y, 0, y < 0 ? 0.214 : 0.244, 0.044)
+  hoop(pail, iron, 0, 0.21, 0, 0.215, 0.017)
+  drum(pail, '#a6d3d6', 0, 0.22, 0, 0.226, 0.016, 0.226, 24, true)
+  const reflection = glow(pail, 0, 0.252, 0.1, 0.82, 0.62)
+  const rope = drum(parent, '#cc9c62', -0.25, 0, 0, 0.019, 1)
+  rod(frame, '#cc9c62', [0.25, 2.43, 0], [0.85, 0.98, 0.16], 0.019)
+  bake(frame)
+  return {
+    frame,
+    pail,
+    wheel,
+    set(value, t) {
+      pail.position.y = 0.19 + value * 1.24
+      wheel.rotation.z = -value * 5
+      rope.scale.y = 2.43 - pail.position.y - 0.42
+      rope.position.y = 2.43 - rope.scale.y * 0.5
+      reflection.material.opacity = value * (0.63 + 0.25 * Math.sin(t * 4))
+    },
+  }
+}
+
+// A passing flock seen on departure, a reference to chapter IX.
+export function flock(parent) {
+  const flock = group(parent)
+  const wings = []
+  for (let i = 0; i < 9; i++) {
+    const bird = group(flock, (i - 4) * 0.41, -Math.abs(i - 4) * 0.139 + random() * 0.16, random() * 0.75)
+    bird.rotation.y = 0.24
+    for (const side of [-1, 1]) {
+      const wing = group(bird)
+      const feather = chip(wing, '#ffebbe', side * 0.115, 0.017, 0, 0.167, 0.023, 0.051)
+      feather.rotation.z = side * 0.21
+      wings.push({ wing, side, i })
+    }
+  }
+  return (t) => {
+    flock.position.set(((t * 0.59 + 9) % 26) - 13, 2.18 + Math.sin(t * 0.42) * 0.28, -4.4)
+    for (const { wing, side, i } of wings)
+      wing.rotation.z = side * (0.23 + 0.49 * Math.sin(t * 4.26 + i * 2.1))
+  }
 }
