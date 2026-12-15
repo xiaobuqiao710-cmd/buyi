@@ -15,7 +15,7 @@ export function describe(stage) {
       : state.seen
         ? '今天，你在这颗小星球上看了 ' + state.seen + ' 次日落。'
         : '星球很小。挪几步椅子，黄昏又回来了。'
-    action = state.seen ? '再挪几步' : '挪动椅子'
+    action = state.seen ? '再看一次日落' : '看日落'
   } else if (stage === 1) {
     line = state.lit ? '点亮一盏灯，像是给天上添了一颗星。' : '这颗星球一分钟转一圈。天一暗，就该点灯了。'
     action = state.lit ? '熄灭路灯' : '点亮路灯'
@@ -23,7 +23,7 @@ export function describe(stage) {
     line = state.waiting
       ? '麦穗晃了晃。沿着小径，一串脚印慢慢靠近。'
       : '约好四点见面。三点刚过，狐狸就开始盼着脚步声。'
-    action = state.waiting ? '退回树旁' : '坐下等一会儿'
+    action = state.waiting ? '站起来' : '坐下等狐狸'
   } else {
     line = state.raised
       ? '水面还在轻轻颤动，里面盛着刚刚升起的太阳。'

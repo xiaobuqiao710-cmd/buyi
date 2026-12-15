@@ -1,3 +1,5 @@
+import { createPlane, createFox, createPrince } from './visitors.js'
+import { cockpit } from './models.js'
 import * as T from 'three'
 import { random, group, glow, chip, ball, bake, tau } from './atelier.js'
 import { asteroid, hill, tufts, wheat, appleTree, dunes } from './garden.js'
@@ -7,8 +9,8 @@ import { heavens } from './sky.js'
 const perspectives = [
   // Distance, camera height, gaze height, heading
   [11.18, 1.85, -1.25, 0.12],
-  [12.2, 1.28, 1.03, 0.26],
-  [8.8, 1.76, 1.12, -0.17],
+  [11.2, 1.55, -0.68, 0.26],
+  [4.5, 1.36, 1.08, 0],
   [8.75, 2.97, 1.03, 0.31],
 ]
 const ease = (x) => x * x * (3 - 2 * x)
@@ -18,9 +20,9 @@ function footprints(parent) {
   const tracks = []
   for (let i = 0; i < 15; i++) {
     const z = -0.47 + i * 0.218,
-      x = 0.38 * Math.sin(z * 1.4) + (i % 2 ? 0.116 : -0.106)
-    const paw = group(parent, x, hill(x, z, 5.3) + 0.014, z)
-    paw.rotation.x = Math.asin(z / 5.3)
+      x = 0.18 * Math.sin(z * 1.4) + (i % 2 ? 0.116 : -0.106)
+    const paw = group(parent, x, 0.006, z)
+
     ball(paw, '#865324', 0, 0, 0, 0.061, 0.012, 0.056)
     for (let j = -1; j < 2; j++)
       ball(paw, '#865324', j * 0.047, 0, 0.068 - 0.013 * Math.abs(j), 0.018, 0.01, 0.023)
@@ -40,12 +42,49 @@ function buildWorlds(scene) {
   tufts(home, 2.4, 462)
   const seat = chair(home)
   const flower = rose(home)
-  flower.garden.scale.setScalar(1.23)
+  flower.garden.scale.setScalar(0.82)
+  flower.garden.position.set(0.24, -0.105, 0.38)
+  const prince = createPrince()
+  prince.group.scale.setScalar(4.5)
+  prince.group.position.set(-0.54, hill(-0.54, 0.37), 0.37)
+  prince.group.rotation.set(0, 0.51, 0.19)
+  home.add(prince.group)
+  const plane = createPlane()
+  cockpit(plane)
+  plane.scale.setScalar(5.6)
+  home.add(plane)
+  const fox = createFox()
+  fox.scale.setScalar(4.25)
+  field.add(fox)
+  function animateVisitors(t, near) {
+    const cloth = prince.tail.geometry.attributes.position
+    for (let i = 0; i < cloth.count; i++) {
+      const x = cloth.getX(i)
+      cloth.setZ(i, x * 0.22 * Math.sin(42 * x + t * 2))
+      cloth.setY(i, (i < 19 ? 0.015 : -0.015) - x * (0.18 + 0.19 * Math.cos(34 * x + t * 2.3)))
+    }
+    cloth.needsUpdate = true
+    const a = t * 0.29 - 1.82
+    plane.position.set(3.25 * Math.sin(a), 1.04 + 0.36 * Math.cos(2 * a), -2.7 * Math.cos(a))
+    plane.rotation.set(0.12 * Math.sin(a * 2), Math.PI / 2 - a, -0.22, 'YXZ')
+    plane.userData.prop.rotation.z = t * 31
+    const z = -0.74 + near * 2.51
+    fox.position.set(0.16 * Math.sin(z * 1.4), -0.012 + 0.024 * Math.sin(near * 56) ** 2 * (1 - near), z)
+    fox.rotation.y = -0.78 * near
+    fox.userData.head.rotation.y = 0.71 * near + 0.07 * Math.sin(t * 1.3)
+    fox.userData.head.rotation.z = 0.12 * Math.sin(t * 1.4)
+    fox.userData.tail.rotation.y = -0.44 + 0.29 * Math.sin(t * 2)
+  }
   const smoke = [volcano(home, -1.57, -0.6, 1.19, true), volcano(home, 1.7, -0.46, 0.84, true)]
   volcano(home, -1.69, 0.87, 0.76, false)
-  const lampGround = asteroid(small, 1.29, '#b49778', '#535470')
+  const lampGround = asteroid(small, 1.99, '#b49778', '#535470')
   const lamp = lantern(small)
-  const meadow = asteroid(field, 5.3, '#d5a056', '#865945')
+  lamp.lamp.scale.setScalar(0.525)
+  tufts(small, 1.99, 240)
+  const meadow = new T.Mesh(new T.CircleGeometry(10, 96), new T.MeshStandardMaterial({ color: '#d69f56' }))
+  meadow.rotation.x = -Math.PI / 2
+  meadow.receiveShadow = true
+  field.add(meadow)
   const wind = wheat(field)
   const tracks = footprints(field)
   appleTree(field)
@@ -83,7 +122,20 @@ function buildWorlds(scene) {
       })
   }
   meadow.userData.action = 'primary'
-  return { worlds, hits, seat, flower, smoke, lamp, wind, tracks, water, ridges, birds: flock(home) }
+  return {
+    worlds,
+    hits,
+    animateVisitors,
+    seat,
+    flower,
+    smoke,
+    lamp,
+    wind,
+    tracks,
+    water,
+    ridges,
+    birds: flock(home),
+  }
 }
 
 function makeLights(scene) {
@@ -120,7 +172,8 @@ export function createScene(canvas, act, go, motion) {
   random(612)
   const paint = heavens(scene)
   const light = makeLights(scene)
-  const { worlds, hits, seat, flower, smoke, lamp, wind, tracks, water, ridges, birds } = buildWorlds(scene)
+  const { worlds, hits, animateVisitors, seat, flower, smoke, lamp, wind, tracks, water, ridges, birds } =
+    buildWorlds(scene)
   const floating = []
   for (let i = 0; i < 170; i++) {
     const sprite = glow(scene, 0, 0, 0, 0.042 + random() * 0.123, 0.6, '#ffdd8b')
@@ -248,7 +301,7 @@ export function createScene(canvas, act, go, motion) {
     raised = damp(raised, state.raised ? 1 : 0, 2)
     near = damp(near, state.waiting ? 1 : 0, 0.57)
     if (state.seen !== sunset) {
-      sunset = Math.min(state.seen, sunset + (playing ? dt * 0.235 : 1))
+      sunset = Math.min(state.seen, sunset + (playing ? dt * 0.135 : 1))
     }
     const phase = state.seen ? clamp(1 - (state.seen - sunset), 0, 1) : 0
     const sunsetProgress = state.seen ? ease(phase) : 0
@@ -261,6 +314,7 @@ export function createScene(canvas, act, go, motion) {
     flower.lid.position.set(-cover * 0.75, Math.sin(Math.PI * cover) * 0.98 - cover * 0.28, -cover * 0.24)
     flower.lid.rotation.z = cover * 0.22
     birds(t)
+    animateVisitors(t, near)
     smoke.forEach((update) => update(t))
     lamp.set(lit * (0.98 + 0.02 * Math.sin(t * 7)))
     tracks(near)
@@ -283,14 +337,16 @@ export function createScene(canvas, act, go, motion) {
           : 0
     zoom = damp(zoom, aim, 2.65)
     const ratio = portrait ? Math.max(1.56, 0.78 / camera.aspect) : Math.max(1, 1.39 / camera.aspect)
-    const distance = (view[0] * (1 - zoom * 0.68) + transit * 7.8) * ratio
+    const inField = Math.max(0, 1 - Math.abs(position - 2))
+    const distance = (view[0] * (1 - zoom * 0.49) + transit * 7.8) * T.MathUtils.lerp(ratio, 1, inField)
     const localAngle = Math.atan2(Math.sin(chairAngle), Math.cos(chairAngle))
     const heading = angle + view[3] - localAngle * (1 - ease(clamp(position, 0, 1)))
     ridges.rotation.y = heading
-    const elevation = view[1] + offset + transit * 4.3
+    const elevation = view[1] + offset * (1 - inField * 0.8) + transit * 4.3 - inField * near * 0.37
     camera.position.set(x + Math.sin(heading) * distance, elevation, Math.cos(heading) * distance)
-    camera.lookAt(x, view[2] + (first ? zoom * 2.13 : 0) + transit, 0)
+    camera.lookAt(x, view[2] + (first ? zoom * 2.13 : 0) + transit - inField * near * 0.51, 0)
     const shift = portrait ? 0 : width * (0.145 - 0.06 * transit)
+    camera.fov = 39 + inField * 29
     camera.setViewOffset(
       width,
       height,
@@ -306,8 +362,8 @@ export function createScene(canvas, act, go, motion) {
       targetWarmth = 1,
       targetSun = highSun
     if (first) {
-      targetDay = 1 - 0.91 * sunsetProgress * (state.wide || state.open ? 0 : 1)
-      targetSun = highSun - 0.47 * sunsetProgress * (state.wide || state.open ? 0 : 1)
+      targetDay = 1 - 0.93 * sunsetProgress * (state.wide || state.open ? 0 : 1)
+      targetSun = highSun - 0.53 * sunsetProgress * (state.wide || state.open ? 0 : 1)
     } else if (stage === 1) {
       targetDay = 0.07 + 0.75 * Math.max(0, -Math.cos(turn))
       targetWarmth = 0.26
@@ -328,10 +384,11 @@ export function createScene(canvas, act, go, motion) {
       heading + position * 0.98 + (stage === 1 ? turn : 0),
       t,
       day,
-      portrait ? 0.81 : 0.854,
+      portrait ? (first ? 0.17 : 0.79) : 0.835 + (first ? zoom * 0.12 : 0),
       sunY,
       warmth,
       transit,
+      seated ? zoom / 0.75 : 0,
     )
     for (const [i, { sprite, x: px, y, z }] of floating.entries()) {
       sprite.visible = Math.abs(px - x) < 11

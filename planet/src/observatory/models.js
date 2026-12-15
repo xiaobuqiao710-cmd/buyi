@@ -115,29 +115,50 @@ export function volcano(parent, x, z, size, active) {
   )
   cone.scale.setScalar(size)
   const rock = group(cone)
-  drum(rock, '#8d5535', 0, 0.225, 0, 0.55, 0.64, 0.245, 13)
-  drum(rock, '#674333', 0, 0.555, 0, 0.24, 0.027, 0.22, 13)
-  drum(rock, active ? '#ff9f43' : '#412e2c', 0, 0.575, 0, 0.17, 0.012, 0.17, 14, active)
-  for (let j = 0; j < 13; j++) {
-    const a = (j * tau) / 13
-    chip(
-      rock,
-      '#b87d56',
-      0.242 * Math.sin(a),
-      0.567 + random() * 0.04,
-      0.242 * Math.cos(a),
-      0.083,
-      0.046,
-      0.068,
-    )
-  }
-  bake(rock)
+  const rings = [
+    [0.78, -0.18],
+    [0.63, 0.025],
+    [0.43, 0.16],
+    [0.31, 0.35],
+    [0.215, 0.51],
+    [0.147, 0.48],
+    [0.108, 0.378],
+  ]
+  const faces = [],
+    colors = []
+  const tint = new T.Color()
+  const profile = rings.map(([radius, y], level) =>
+    Array.from({ length: 32 }, (_, i) => {
+      const a = (i * tau) / 32
+      const r = radius * (1 + 0.12 * Math.cos(a * 5) + 0.086 * Math.sin(a * 9) + random() * 0.065)
+      return [r * Math.sin(a), y + 0.033 * Math.sin(3 * a) + random() * 0.037, r * Math.cos(a)]
+    }),
+  )
+  for (let k = 0; k < rings.length - 1; k++)
+    for (let i = 0; i < 32; i++) {
+      const j = (i + 1) % 32
+      const a = profile[k],
+        b = profile[k + 1]
+      faces.push(...a[i], ...a[j], ...b[i], ...b[i], ...a[j], ...b[j])
+      tint
+        .set(['#b48a58', '#ac7953', '#83503e', '#674038', '#c68957', '#47272a'][k])
+        .multiplyScalar(0.68 + 0.5 * random())
+      for (let n = 0; n < 6; n++) colors.push(tint.r, tint.g, tint.b)
+    }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(faces, 3))
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  geo.computeVertexNormals()
+  const ridge = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide }))
+  ridge.castShadow = ridge.receiveShadow = true
+  rock.add(ridge)
+  drum(rock, active ? '#ff7324' : '#412e2c', 0, 0.42, 0, 0.14, 0.014, 0.14, 16, active)
   if (!active) return
-  glow(cone, 0, 0.622, 0, 0.91, 0.81)
+  glow(cone, 0, 0.51, 0, 0.63, 0.9)
   const puffs = []
   for (let i = 0; i < 9; i++) {
-    const puff = ball(cone, '#fff2db', 0, 0, 0, 0.093)
-    puff.material = new T.MeshBasicMaterial({ color: '#fff3ce', transparent: true, depthWrite: false })
+    const puff = glow(cone, 0, 0, 0, 0.35, 0.45, '#ffeaca')
+
     puffs.push(puff)
   }
   return (t) =>
@@ -148,8 +169,8 @@ export function volcano(parent, x, z, size, active) {
         0.61 + a * 1.14,
         0.06 * Math.sin(a * 7),
       )
-      p.scale.setScalar(0.052 + 0.103 * a)
-      p.material.opacity = (1 - a) * 0.24
+      p.scale.setScalar(0.32 + 0.59 * a)
+      p.material.opacity = (1 - a) * 0.56
     })
 }
 
@@ -271,4 +292,18 @@ export function flock(parent) {
     for (const { wing, side, i } of wings)
       wing.rotation.z = side * (0.23 + 0.49 * Math.sin(t * 4.26 + i * 2.1))
   }
+}
+
+export function cockpit(plane) {
+  const pilot = group(plane, 0, 0.024, -0.025)
+  ball(pilot, oak, 0, 0, 0, 0.019, 0.024, 0.014)
+  ball(pilot, '#efb274', 0, 0.024, 0, 0.017, 0.019, 0.017)
+  ball(pilot, '#5b3625', 0, 0.033, -0.003, 0.019, 0.014, 0.019)
+  for (const side of [-1, 1]) {
+    ball(pilot, iron, 0.009 * side, 0.026, 0.015, 0.009, 0.007, 0.004)
+    ball(pilot, '#acd5d8', 0.009 * side, 0.027, 0.018, 0.006, 0.004, 0.002)
+    ball(pilot, oak, 0.017 * side, 0.025, 0, 0.004, 0.009, 0.008)
+    box(pilot, '#b52d28', 0.079 * side, -0.007, 0.036, 0.009, 0.009, 0.056)
+  }
+  bake(pilot)
 }

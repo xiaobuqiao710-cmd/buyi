@@ -1,3 +1,4 @@
+import {createPrince,createFox,createPlane} from '../observatory/visitors.js'
 /**
  * 主题 · 小王子（Le Petit Prince）
  *
@@ -10,63 +11,7 @@ import { PLANET_R, UP, surf, placeOn, faceToward, mat, glowMat, add } from '../w
 
 /* ------------------------------------------------------------------ 人物 */
 
-function createPrince() {
-  const g = new THREE.Group()
-  const coat = mat('#3f6b52')
-  const skin = mat('#e9c49d')
-  const hair = mat('#e7bf62')
-  const dark = mat('#2f3a34')
-  const scarf = mat('#cf4a3a')
 
-  const leg = new THREE.CylinderGeometry(0.011, 0.011, 0.085, 8)
-  const l1 = new THREE.Mesh(leg, dark); l1.position.set(-0.02, 0.042, 0)
-  const l2 = new THREE.Mesh(leg, dark); l2.position.set(0.02, 0.042, 0)
-  add(g, [l1, l2])
-
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.078, 0.155, 12), coat)
-  body.position.y = 0.155
-  g.add(body)
-
-  const armGeo = new THREE.CylinderGeometry(0.0105, 0.009, 0.105, 8)
-  const a1 = new THREE.Mesh(armGeo, coat)
-  a1.position.set(-0.062, 0.17, 0); a1.rotation.z = 0.42
-  const a2 = new THREE.Mesh(armGeo, coat)
-  a2.position.set(0.062, 0.17, 0); a2.rotation.z = -0.42
-  add(g, [a1, a2])
-
-  const neck = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0095, 6, 14), scarf)
-  neck.position.y = 0.232; neck.rotation.x = Math.PI / 2
-  g.add(neck)
-
-  // 围巾尾：被风吹起来的一小片，动起来才像有风
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.115, 0.006), scarf)
-  tail.position.set(-0.035, 0.20, -0.045)
-  tail.rotation.set(0.35, 0.5, -0.5)
-  g.add(tail)
-
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), skin)
-  head.position.y = 0.285
-  g.add(head)
-
-  // 头发：几簇金色小球，像被风掀起来的
-  const hairGeo = new THREE.SphereGeometry(0.024, 8, 6)
-  ;[
-    [-0.03, 0.315, -0.005], [0.028, 0.312, 0.006], [0, 0.322, -0.03],
-    [-0.014, 0.318, 0.026], [0.02, 0.30, -0.028], [0, 0.334, 0.012],
-  ].forEach(([x, y, z]) => {
-    const m = new THREE.Mesh(hairGeo, hair)
-    m.position.set(x, y, z)
-    m.scale.setScalar(0.8 + Math.random() * 0.5)
-    g.add(m)
-  })
-
-  const eyeGeo = new THREE.SphereGeometry(0.0055, 6, 6)
-  const e1 = new THREE.Mesh(eyeGeo, dark); e1.position.set(-0.017, 0.288, 0.045)
-  const e2 = new THREE.Mesh(eyeGeo, dark); e2.position.set(0.017, 0.288, 0.045)
-  add(g, [e1, e2])
-
-  return { group: g, tail }
-}
 
 function createRose(rng = Math.random) {
   const g = new THREE.Group()
@@ -109,49 +54,7 @@ function createRose(rng = Math.random) {
   return g
 }
 
-function createFox() {
-  const g = new THREE.Group()
-  const orange = mat('#d4782f')
-  const cream = mat('#f0e0c4')
-  const dark = mat('#3a2a20')
 
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), orange)
-  body.scale.set(1, 0.95, 1.35); body.position.y = 0.05
-  g.add(body)
-
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), orange)
-  head.position.set(0, 0.098, 0.048)
-  g.add(head)
-
-  const snout = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.045, 8), cream)
-  snout.rotation.x = Math.PI / 2; snout.position.set(0, 0.09, 0.082)
-  g.add(snout)
-
-  const earGeo = new THREE.ConeGeometry(0.013, 0.042, 6)
-  ;[[-0.022, 0.03], [0.022, 0.03]].forEach(([x, z]) => {
-    const ear = new THREE.Mesh(earGeo, orange)
-    ear.position.set(x, 0.135, 0.035 + z * 0.2)
-    ear.rotation.z = -x * 6
-    g.add(ear)
-  })
-
-  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.13, 8), orange)
-  tail.position.set(0, 0.06, -0.085)
-  tail.rotation.x = -1.05
-  g.add(tail)
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.023, 8, 6), cream)
-  tip.position.set(0, 0.125, -0.135)
-  g.add(tip)
-
-  const eyeGeo = new THREE.SphereGeometry(0.005, 6, 6)
-  ;[-0.014, 0.014].forEach((x) => {
-    const e = new THREE.Mesh(eyeGeo, dark)
-    e.position.set(x, 0.104, 0.075)
-    g.add(e)
-  })
-
-  return g
-}
 
 function createBaobab(scale = 1) {
   const g = new THREE.Group()
@@ -209,40 +112,7 @@ function createMoon() {
   return moon
 }
 
-function createPlane() {
-  const g = new THREE.Group()
-  const bodyMat = mat('#dfd3b8')
-  const redMat = mat('#b8452f')
 
-  const fus = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.17, 8), bodyMat)
-  fus.rotation.x = Math.PI / 2
-  g.add(fus)
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.04, 8), redMat)
-  nose.rotation.x = Math.PI / 2
-  nose.position.z = 0.105
-  g.add(nose)
-
-  const wing = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.008, 0.055), bodyMat)
-  wing.position.set(0, 0.012, 0.01)
-  g.add(wing)
-  const tailWing = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.006, 0.03), bodyMat)
-  tailWing.position.set(0, 0.018, -0.075)
-  g.add(tailWing)
-  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.05, 0.035), redMat)
-  fin.position.set(0, 0.035, -0.078)
-  g.add(fin)
-
-  const prop = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.008, 0.004), mat('#6b6252'))
-  prop.position.z = 0.128
-  g.add(prop)
-  const hub = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), redMat)
-  hub.position.z = 0.128
-  g.add(hub)
-
-  g.userData.prop = prop
-  g.scale.setScalar(1.5)
-  return g
-}
 
 
 /** 随机散落的小物件：石头、灌木、小火山口 —— 让空旷处有东西可看 */

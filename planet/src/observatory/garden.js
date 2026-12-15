@@ -109,22 +109,34 @@ export function wheat(parent) {
       heights.push(dy / h)
     }
   }
-  for (let i = 0; i < 7400; i++) {
+  for (let i = 0; i < 14500; i++) {
     const a = random() * tau,
-      radius = Math.sqrt(random()) * 4.16
+      radius = Math.sqrt(random()) * 9.6
     const x = Math.sin(a) * radius,
       z = Math.cos(a) * radius
-    if (Math.abs(x - Math.sin(z * 1.4) * 0.38) < 0.37 && z > -0.5) continue
-    const y = hill(x, z, 5.3) - 0.03
-    const h = 0.27 + random() * 0.42
+    if (Math.abs(x - Math.sin(z * 1.4) * 0.18) < 0.41 && z > -1.3) continue
+    const y = -0.035
+    const h = 0.72 + random() * 0.51
     const shade = i % 4 ? '#f2b64f' : '#c5822e'
-    blade(x, y, z, h, 0.018, shade)
+    blade(x, y, z, h, 0.008, shade)
     blade(x + 0.026, y, z, h * 0.72, 0.034, '#bf8b34')
-    for (let j = 0; j < 4; j++) {
-      const tip = 0.72 + j * 0.071
-      const offset = (j % 2 ? 1 : -1) * 0.012
-      blade(x + offset, y + h * tip, z, h * 0.16, 0.022, j % 2 ? '#f8c86d' : '#ffe39a')
-      heights.splice(-3, 3, tip, tip, tip + 0.16)
+    for (let j = 0; j < 6; j++) {
+      const tip = 0.74 + j * 0.045
+
+      const sign = j % 2 ? 1 : -1
+      const seed = [
+        [0, 0],
+        [sign * 0.022, 0.042],
+        [sign * 0.032, 0.109],
+        [sign * 0.005, 0.065],
+      ]
+      color.set(j % 2 ? '#edac3e' : '#ffdb83')
+      for (const n of [0, 1, 2, 0, 2, 3]) {
+        const [dx, dy] = seed[n]
+        positions.push(x + dx, y + h * (tip + dy), z + (n === 1 ? 0.012 : 0))
+        colors.push(color.r, color.g, color.b)
+        heights.push(tip + dy)
+      }
     }
   }
   const geo = new T.BufferGeometry()
@@ -154,7 +166,7 @@ export function wheat(parent) {
 }
 
 export function appleTree(parent) {
-  const tree = group(parent, -0.84, -0.21, -0.94)
+  const tree = group(parent, -2.45, 0, -3.8)
   tree.scale.setScalar(0.82)
   const branch = (a, b, r) => rod(tree, '#613628', a, b, r)
   branch([0, 0, 0], [0.28, 1.19, 0], 0.188)

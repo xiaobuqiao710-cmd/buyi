@@ -47,6 +47,7 @@ function starPaper() {
 export function heavens(scene) {
   const uniforms = {
     stars: { value: starPaper() },
+    sunset: { value: 0 },
     aspect: { value: 1 },
     heading: { value: 0 },
     time: { value: 0 },
@@ -65,7 +66,7 @@ export function heavens(scene) {
   `,
     fragmentShader: `
    varying vec2 coord;
-   uniform sampler2D stars;
+   uniform sampler2D stars; uniform float sunset;
    uniform vec2 sun;
    uniform float aspect,heading,time,light,warmth,travel;
    float hash(vec2 p) {
@@ -99,11 +100,16 @@ export function heavens(scene) {
      sky+=vec3(.96,.46,.15)*exp(-10.*d)*light;
      float radius=min(.061,aspect*.087)+.0015*cloud;
      float edge=1.-smoothstep(radius-.001,radius+.001,d+.0013*(paper-.5));
-     sky=mix(sky,vec3(1.,.95,.74)+grain*.03,edge*light);
+     float horizon=.396+.008*noise(vec2(p.x*11.,0.))+.012*sin(p.x*8.);
+     float above=smoothstep(horizon-.002,horizon+.002,p.y);
+     float band=exp(-9.*abs(p.y-horizon));
+     sky+=sunset*band*vec3(1.,.37,.064)*(.24+light);
+     sky=mix(sky,vec3(1.,.65+.32*light,.24+.51*light)+grain*.03,edge*max(light,sunset));
+     sky=mix(sky,vec3(.048,.065,.125)+.13*band*vec3(1.,.45,.21),sunset*(1.-above));
      vec2 st=vec2(.54+p.x*.51+heading/6.2831853,coord.y*.87+.06);
      vec4 starsInk=texture2D(stars,st);
      float flicker=.87+.13*sin(time*1.75+floor(st.x*80.)+floor(st.y*60.));
-     sky+=starsInk.rgb*starsInk.a*(1.-light*exp(-4.*d))*flicker;
+     sky+=starsInk.rgb*starsInk.a*(1.-sunset*(1.-above))*(1.-light*exp(-4.*d))*flicker;
      sky+=grain*.032+(paper-.5)*.052;
      gl_FragColor=vec4(sky*(1.-.35*travel),1.);
    }`,
@@ -112,7 +118,8 @@ export function heavens(scene) {
   sky.frustumCulled = false
   sky.renderOrder = -999
   scene.add(sky)
-  return (aspect, angle, time, day, x, y, warmth, travel) => {
+  return (aspect, angle, time, day, x, y, warmth, travel, sunset) => {
+    uniforms.sunset.value = sunset
     uniforms.aspect.value = aspect
     uniforms.heading.value = angle
     uniforms.time.value = time
