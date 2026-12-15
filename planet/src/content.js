@@ -18,9 +18,6 @@ export const PROFILE = {
   resumePath: 'resume/宋建豪-简历.pdf',
 }
 
-/** 首屏题记：这颗星球为什么要被拖动 */
-export const EPIGRAPH = '「如果你驯养了我，我们就会彼此需要。」'
-
 const PROJECTS = [
   {
     title: '四智能体法律检索工作流',
@@ -143,7 +140,7 @@ const EXPERIENCES = [
 const EDUCATION = [
   {
     school: '北京大学',
-    degree: '法律硕士 · 金融法',
+    degree: '北京大学 2027 届法律硕士（金融法方向）',
     period: '2025.09 — 至今',
     notes: [
       '获北京大学「闳材奖学金」，综测成绩前 30%',
@@ -189,58 +186,10 @@ const SKILLS = {
   ],
 }
 
-/**
- * 四个可以登上的地点。
- * lat / lon 决定它长在星球的哪个位置——相机朝向 lon 就是为了正对它，
- * 所以这四个数字同时是「叙述顺序」和「几何坐标」。
- */
-export const SECTIONS = [
-  {
-    id: 'work',
-    no: '01',
-    nav: 'AI 项目',
-    kicker: '五座亮着窗的小塔',
-    title: '先把工作流拆开，再把它重新装回去',
-    lede: '几个项目共用同一条判断：能自动检查的，就不要靠人盯着。所以每个都有可核对的数字，也都有明确的不做之处。',
-    kind: 'projects',
-    items: PROJECTS,
-    place: { lat: -20, lon: 62 },
-  },
-  {
-    id: 'experience',
-    no: '02',
-    nav: '法律经历',
-    kicker: '两座灯塔',
-    title: '在真实的交易与争议里做过事',
-    lede: '两段实习：一端是非诉的 IPO 与尽调，一端是证券监管下的争议解决。数字都是能被追问的那种。',
-    kind: 'entries',
-    items: EXPERIENCES,
-    place: { lat: 30, lon: 95 },
-  },
-  {
-    id: 'education',
-    no: '03',
-    nav: '教育荣誉',
-    kicker: '一棵树与一块石碑',
-    title: '在北大读法律，本科读完接着读',
-    lede: '本科到法硕，课程成绩与奖学金列在下面；校园里做过的杂事，一并放在树根旁。',
-    kind: 'education',
-    items: EDUCATION,
-    honors: HONORS,
-    campus: CAMPUS,
-    place: { lat: 45, lon: 55 },
-  },
-  {
-    id: 'contact',
-    no: '04',
-    nav: '联系',
-    kicker: '一只邮筒',
-    title: '写信是最慢，也最靠得住的方式',
-    lede: '不公开手机号，防爬；邮件一定看得到。简历随时可以下载。',
-    kind: 'contact',
-    skills: SKILLS,
-    place: { lat: 20, lon: 20 },
-  },
+export const chapters = [
+  { id: 'home', name: '序章', english: 'Prologue' },
+  { id: 'work', name: 'AI 项目', english: 'Selected projects', items: PROJECTS },
+  { id: 'experience', name: '法律实践', english: 'Legal practice', items: EXPERIENCES },
+  { id: 'education', name: '教育与荣誉', english: 'Education', items: EDUCATION, honors: HONORS, campus: CAMPUS },
+  { id: 'contact', name: '联系我', english: 'Correspondence', skills: SKILLS },
 ]
-
-export const SUNSET_TOTAL = 44
