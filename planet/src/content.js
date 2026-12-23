@@ -20,6 +20,24 @@ export const PROFILE = {
 
 const PROJECTS = [
   {
+    title: '多智能体协作手记',
+    tagline: '什么任务值得开蜂巢？从一次投递状态不同步的问题，谈并行排查和独立复核。',
+    metrics: [
+      { value: '3', label: '款协作工具' },
+      { value: '2', label: '种蜂巢用法' },
+      { value: '4', label: '类协作开销' },
+    ],
+    tech: ['DSH Go 蜂巢', 'Orca', 'DS Bot'],
+    contributions: [
+      '排查岗位卡与投递记录不一致时，可以让两个席位独立查证。一个沿代码追踪状态变化，另一个从界面复现，再对照两份证据。',
+      '要交付补丁和回归用例时，用蜂巢共享看板标明谁负责写入、谁负责验证。并行试不同实现可以用 Orca 的工作树，反复处理同类任务可以用 DS Bot 保留角色。',
+      '我通常先让一个主执行者推进，需要时再请一个独立复核者。重复读取上下文、同步进度、准备环境和合并验收，都要算进协作成本。',
+    ],
+    links: [
+      { href: 'https://github.com/xiaobuqiao710-cmd/xiaobuqiao710-cmd/blob/main/notes/multi-agent-collaboration.md', label: '阅读手记' },
+    ],
+  },
+  {
     title: '四智能体法律检索工作流',
     tagline: '四个职责单一的 Agent，每一步都过门禁；质检拥有否决权，否决会打回上一环节',
     metrics: [
@@ -39,25 +57,39 @@ const PROJECTS = [
     links: [{ href: 'https://github.com/xiaobuqiao710-cmd/legal-agent', label: '查看源码' }],
   },
   {
-    title: '秋招云端网申平台',
-    tagline: '把散落在十几个地方的求职信息收进一处，并让它们互相对账',
+    title: 'ResumeSelf · 求职工作台',
+    tagline: '从核实一条招聘公告到比较多份 Offer，把岗位、投递和日程串起来。',
     metrics: [
-      { value: '12', label: '大板块' },
-      { value: '100+', label: '网申字段' },
-      { value: '2', label: '库全局对账' },
-      { value: 'PWA', label: '断网可用' },
+      { value: '12', label: '类网申资料' },
+      { value: '7', label: '天安排预览' },
+      { value: '4', label: '档助手权限' },
     ],
-    tech: ['Vite 5', 'React 18', 'TypeScript', 'Supabase (Auth + RLS)', 'Vercel', 'Vite PWA'],
+    tech: ['React', 'TypeScript', 'Supabase', 'DeepSeek', 'OpenAI', 'PWA'],
     contributions: [
-      'schema 驱动构建 12 大板块、100+ 字段的网申资料库引擎，字段定义集中在一处，新增板块不改渲染层',
-      '实现全局对账：把「岗位库 ↔ 投递记录」的一致性从「改状态那一刻才同步」改为随时可从全量数据推导，并处理单位名写法不一致、投递记录没有对应岗位等情况',
-      '用 Supabase 行级安全策略实现多用户隔离与多设备同步，并对「服务端时间由客户端写入」的隐性覆盖风险做触发器修正',
-      '配套自建邮件桥，自动识别笔试 / 面试通知并回写投递状态；导出投递漏斗、渠道效力分析与 ICS 日历订阅（含 -7d / -3d / -1d 闹钟）',
+      '行动中心保留公告原文和不同来源的截止日期。核实后再入库，按偏好、截止时间和申请成本排优先级。',
+      '投递记录按类别进入，状态变更同步到岗位卡。总览汇集近期截止和跟进，日历集中显示笔试、面试和 Offer 安排。',
+      '求职助手支持资料查证、任务续接和历史上下文估算。站内操作可从仅聊天逐级调整到当前对话的完全权限。',
+      '通过 Supabase 隔离和同步账号数据。可选的本地邮件桥辅助识别通知，核对岗位和日期后再写入投递进度。',
     ],
     links: [
-      { href: 'https://resumeself.vercel.app', label: '访问站点' },
+      { href: 'https://resumeself.vercel.app/', label: '访问站点' },
+      { href: 'https://resumeself.vercel.app/?demo=1#/workspace', label: '体验行动中心' },
       { href: 'https://github.com/xiaobuqiao710-cmd/resumeself', label: '源码' },
     ],
+  },
+  {
+    title: '马克一号 · 智能体工单系统',
+    tagline: '把长任务交给独立会话，随时从看板查看进度、核对来源、追加指令。',
+    metrics: [
+      { value: '3', label: '个角色预设' },
+      { value: '4', label: '个工单工具' },
+    ],
+    tech: ['DeepSeek Harness', 'JavaScript', '文件黑板', 'Watchdog'],
+    contributions: [
+      '常驻路由器负责分派与合稿，每张工单使用独立会话和目录，计划、来源、报告和状态都写入文件。',
+      '看板展示进度与交付物，支持中途补充指令。巡检会话把异常写入独立记录，并发数和自动续推轮次均可限制。',
+    ],
+    links: [{ href: 'https://github.com/xiaobuqiao710-cmd/mark-one', label: '查看源码' }],
   },
   {
     title: '秋招岗位信息自动化链路',

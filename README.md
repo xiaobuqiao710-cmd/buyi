@@ -11,6 +11,8 @@
 
 拖动环顾，滚轮、左右方向键和手机上下滑动均可切换场景。右上角可切换沉浸模式、动作音效和暂停。Esc 返回阅读前的场景或退出沉浸模式。
 
+[AI 项目](https://xiaobuqiao710-cmd.github.io/buyi/#work) 收录多智能体协作手记、法律检索工作流、ResumeSelf 求职工作台和马克一号等项目。可以直接阅读手记，或用示例数据体验 ResumeSelf 的行动中心。
+
 履历保留 `#work`、`#experience`、`#education`、`#contact` 四个入口。履历数据在 `planet/src/content.js`，交互和场景在 `planet/src/observatory/`。
 
 在 `planet/` 下依次运行 `npm ci`、`npm run build`、`npm run preview` 预览生产构建。GitHub Pages 的自动部署分支是 `main`。观星台版保留在 `redesign/starlit-observatory` 的 `b314418`，可运行 `git switch redesign/starlit-observatory` 查看。
